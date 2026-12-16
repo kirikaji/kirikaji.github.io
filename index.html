@@ -3,55 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KIRIKAJI — Game Music Composer</title>
+  <title>KIRIKAJI — Composer for Games &amp; Animation</title>
   <meta
     name="description"
-    content="Portfolio of KIRIKAJI — Game Composer for Visual Novels & Narrative RPGs."
+    content="Portfolio of KIRIKAJI — Music Composer for Video Games &amp; Animation."
   />
 
-  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono (Full Cyrillic support) -->
+  <!-- Paper & Sumi-Ink Monogram Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f5f1e6'/%3E%3Crect x='2' y='2' width='60' height='60' rx='10' fill='none' stroke='%2324221f' stroke-opacity='0.28' stroke-width='1.5'/%3E%3Ccircle cx='44' cy='20' r='9' fill='%2385aa9b' fill-opacity='0.35'/%3E%3Cpath d='M22 16v32M22 33l18-17M28.5 27.5L42 48' fill='none' stroke='%23201e1b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
 
   <style>
     /* =========================================================================
-       1. WARM AMBER (~65%) + MUTED WATERCOLOR BLUE (~35%) DESIGN TOKENS
+       1. SUNLIT WATERCOLOR PAPER & CHARCOAL INK TOKENS (NIER ARTBOOK PALETTE)
        ========================================================================= */
     :root {
-      --bg-base: #0b0a0a;
-      --bg-surface: #121113;
-      --bg-card: rgba(20, 19, 22, 0.74);
-      --border-subtle: rgba(143, 170, 198, 0.14);
+      --paper-base: #f6f2e7;
+      --paper-warm: #efe9da;
+      --paper-vellum: rgba(246, 242, 231, 0.92);
 
-      --text-primary: #f6f1eb;
-      --text-secondary: #aaa6ac;
-      --text-muted: #7d8997;
+      --ink-sumi: #1f1d1a;
+      --ink-charcoal: #36332e;
+      --ink-graphite: #5e5a53;
+      --ink-faint: #8e897f;
+      --ink-ghost: #c5bfb3;
 
-      /* Primary Warm Amber Accent */
-      --accent-amber: #d48a5a;
-      --accent-gold: #e6a374;
-      --accent-copper: #b86f42;
-      --accent-soft: rgba(212, 138, 90, 0.15);
-      --accent-border: rgba(212, 138, 90, 0.42);
+      --line-ink: rgba(34, 31, 27, 0.52);
+      --line-pencil: rgba(44, 40, 35, 0.14);
+      --line-whisper: rgba(44, 40, 35, 0.08);
 
-      /* Secondary Complementary Muted Watercolor Blue */
-      --accent-blue: #8faac6;
-      --accent-blue-light: #a6bed7;
-      --accent-blue-soft: rgba(143, 170, 198, 0.12);
-      --accent-blue-border: rgba(143, 170, 198, 0.34);
+      /* Sunlit NieR Watercolor Pigments */
+      --pigment-sage: #5c8578;
+      --pigment-sage-wash: rgba(114, 160, 144, 0.24);
+      --pigment-peach: #b87358;
+      --pigment-peach-wash: rgba(224, 158, 128, 0.26);
+      --pigment-sky: #607f99;
+      --pigment-sky-wash: rgba(128, 160, 188, 0.24);
 
-      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-pill: 999px;
-      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *,
@@ -63,9 +66,10 @@
     }
 
     html {
+      overflow-x: hidden;
       scroll-behavior: smooth;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
+      background-color: var(--paper-base);
+      color: var(--ink-sumi);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -73,8 +77,8 @@
 
     body {
       min-height: 100vh;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
+      background-color: var(--paper-base);
+      color: var(--ink-sumi);
       line-height: 1.6;
       overflow-x: hidden;
       position: relative;
@@ -97,53 +101,86 @@
       cursor: pointer;
     }
 
+    /* Hidden SVG Filter Definitions */
+    .svg-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
     /* =========================================================================
-       2. DUAL-TONE WATERCOLOR AMBIENT BACKDROP & BOKEH CANVAS
+       2. SUNLIT WATERCOLOR WASHES, PAPER GRAIN & DAPPLED SUNLIGHT CANVAS
        ========================================================================= */
-    .ambient-backdrop {
+    .paper-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 68% 48% at 14% 4%, rgba(212, 138, 90, 0.18), transparent 64%),
-        radial-gradient(ellipse 62% 50% at 86% 16%, rgba(143, 170, 198, 0.13), transparent 64%),
-        radial-gradient(ellipse 56% 44% at 18% 88%, rgba(143, 170, 198, 0.10), transparent 66%),
-        radial-gradient(ellipse 58% 46% at 84% 92%, rgba(212, 138, 90, 0.13), transparent 68%),
-        linear-gradient(180deg, #0b0a0a 0%, #121113 55%, #0b0a0a 100%);
+        radial-gradient(ellipse 68% 54% at 8% 10%, rgba(255, 252, 240, 0.92), transparent 65%),
+        radial-gradient(ellipse 62% 48% at 90% 12%, rgba(132, 168, 156, 0.19), transparent 66%),
+        radial-gradient(ellipse 55% 46% at 82% 52%, rgba(138, 166, 190, 0.14), transparent 68%),
+        radial-gradient(ellipse 64% 52% at 14% 86%, rgba(226, 168, 138, 0.17), transparent 66%),
+        radial-gradient(ellipse 58% 44% at 88% 92%, rgba(158, 188, 152, 0.16), transparent 66%),
+        linear-gradient(180deg, #f8f5ec 0%, #f4efe2 52%, #f6f2e7 100%);
     }
 
-    .ambient-glow-drift {
+    /* Organic wet-edge watercolor clouds in corners (warped by SVG filter) */
+    .watercolor-underpainting {
       position: absolute;
-      top: -15%;
-      left: 16%;
-      width: 52vw;
-      height: 130vh;
-      background: linear-gradient(
-        108deg,
-        transparent 0%,
-        rgba(212, 138, 90, 0.08) 36%,
-        rgba(143, 170, 198, 0.07) 64%,
-        transparent 100%
-      );
-      filter: blur(58px);
-      transform: rotate(-10deg);
-      animation: ambientWashDrift 18s ease-in-out infinite alternate;
+      inset: -6%;
+      filter: url(#watercolor-bleed);
+      opacity: 0.72;
     }
 
-    @keyframes ambientWashDrift {
-      0% {
-        transform: translateX(-4%) rotate(-10deg);
-        opacity: 0.78;
-      }
-      100% {
-        transform: translateX(5%) rotate(-6deg);
-        opacity: 1;
-      }
+    .wc-blob-top-right {
+      position: absolute;
+      top: -6%;
+      right: -4%;
+      width: 46vw;
+      height: 44vh;
+      border-radius: 58% 42% 64% 36% / 46% 58% 42% 54%;
+      background: radial-gradient(circle at 45% 45%, rgba(118, 162, 148, 0.24), rgba(138, 168, 188, 0.12) 56%, transparent 76%);
     }
 
-    #bokeh-canvas {
+    .wc-blob-bottom-left {
+      position: absolute;
+      bottom: -8%;
+      left: -5%;
+      width: 48vw;
+      height: 42vh;
+      border-radius: 44% 56% 38% 62% / 54% 42% 58% 46%;
+      background: radial-gradient(circle at 50% 50%, rgba(226, 164, 134, 0.22), rgba(236, 206, 152, 0.13) 56%, transparent 76%);
+    }
+
+    /* Dual crossfading full-page watercolor mood washes synced to active track */
+    .scene-mood-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .scene-mood-layer.is-active {
+      opacity: 1;
+    }
+
+    /* Authentic 300gsm Cold-Press Cotton Paper Fiber Texture */
+    .paper-grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.32;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42  0 0 0 0 0.39  0 0 0 0 0.34  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #sunlight-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -153,307 +190,358 @@
     }
 
     /* =========================================================================
-       3. TOP BAR (EN / RU SWITCHER)
+       3. ARTBOOK PAGE WRAPPER & FINE INK TOP HEADER (CHEWIE MELODIES MOTIF)
        ========================================================================= */
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(11, 10, 10, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(143, 170, 198, 0.08);
-    }
-
-    .top-bar-inner {
-      max-width: 880px;
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
+      padding: 22px 20px 88px;
     }
 
     @media (min-width: 640px) {
-      .top-bar-inner {
-        padding: 14px 32px;
+      .page-wrapper {
+        padding: 30px 40px 104px;
+      }
+    }
+
+    .lang-corner {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 44px;
+    }
+
+    @media (min-width: 640px) {
+      .lang-corner {
+        margin-bottom: 64px;
       }
     }
 
     .lang-toggle {
       display: inline-flex;
       align-items: center;
-      padding: 3px;
-      border-radius: var(--radius-pill);
-      background: rgba(20, 19, 22, 0.74);
-      border: 1px solid var(--accent-blue-border);
+      gap: 10px;
+    }
+
+    .lang-sep {
+      color: var(--ink-ghost);
+      font-size: 0.75rem;
+      user-select: none;
     }
 
     .lang-btn {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      padding: 6px 13px;
-      border-radius: var(--radius-pill);
-      color: var(--accent-blue);
+      position: relative;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      padding: 3px 2px;
+      color: var(--ink-faint);
       cursor: pointer;
-      transition: background-color var(--transition), color var(--transition);
+      transition: color var(--transition);
     }
 
     .lang-btn:hover {
-      color: var(--text-primary);
+      color: var(--ink-sumi);
     }
 
     .lang-btn.is-active {
-      background: var(--accent-soft);
-      color: var(--accent-gold);
-      box-shadow: inset 0 0 0 1px var(--accent-border);
+      color: var(--ink-sumi);
+      font-weight: 500;
+    }
+
+    /* Hand-drawn charcoal ink stroke under active language */
+    .lang-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--ink-sumi);
+      border-radius: 2px;
+      transform: rotate(-1.5deg);
     }
 
     /* =========================================================================
-       4. LAYOUT & HERO SECTION
+       4. HERO SPREAD — LAYERED PAPER SERIF + HAND-INKED SCRIPT ANNOTATIONS
        ========================================================================= */
-    .page-wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 44px 18px 80px;
+    .hero {
+      margin-bottom: 44px;
     }
 
-    @media (min-width: 640px) {
-      .page-wrapper {
-        padding: 64px 32px 96px;
+    .hero-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 30px;
+    }
+
+    .hero-text {
+      min-width: 0;
+    }
+
+    /* Round avatar on paper: soft watercolor halo + thin ink ring */
+    .hero-avatar {
+      position: relative;
+      flex-shrink: 0;
+      width: 148px;
+      height: 148px;
+      margin: 0 4px 0 0;
+    }
+
+    .hero-avatar-halo {
+      position: absolute;
+      inset: -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(214, 146, 104, 0.34), rgba(232, 190, 150, 0.16) 55%, transparent 72%);
+      filter: url(#watercolor-bleed);
+      pointer-events: none;
+    }
+
+    .hero-avatar img {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow:
+        0 0 0 5px var(--paper-base),
+        0 0 0 6px rgba(34, 31, 27, 0.2),
+        0 14px 32px rgba(70, 44, 26, 0.18);
+    }
+
+    @media (max-width: 560px) {
+      .hero-main {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 22px;
+      }
+
+      .hero-avatar {
+        width: 92px;
+        height: 92px;
+        margin: 6px 0 0 6px;
+      }
+
+      .hero-avatar-halo {
+        inset: -14px;
       }
     }
 
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3.5rem, 9.6vw, 5.6rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 0.95;
+      color: var(--ink-sumi);
+      margin-bottom: 14px;
+      cursor: default;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.3rem, 3vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--ink-graphite);
+      margin-bottom: 0;
+      cursor: default;
+    }
+
+
+    /* =========================================================================
+       5. ANALOG INK-ON-PAPER CONTACT LINKS (NO DIGITAL BOXES)
+       ========================================================================= */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 22px;
+    }
+
+    .ink-contact-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+    }
+
+    /* Soft watercolor brush stroke behind contact on hover */
+    .ink-contact-btn,
+    .ink-contact-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--ink-sumi);
+      border-bottom: 1px solid rgba(34, 31, 27, 0.28);
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    .ink-contact-btn::before,
+    .ink-contact-link::before {
+      content: "";
+      position: absolute;
+      inset: 3px -6px 1px -6px;
+      z-index: -1;
+      border-radius: 42% 58% 48% 52% / 55% 45% 55% 45%;
+      background: var(--contact-wash, var(--pigment-peach-wash));
+      opacity: 0;
+      transform: scaleX(0.92);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .ink-contact-btn:hover::before,
+    .ink-contact-btn:focus-visible::before,
+    .ink-contact-link:hover::before,
+    .ink-contact-link:focus-visible::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .ink-contact-btn:hover,
+    .ink-contact-btn:focus-visible,
+    .ink-contact-link:hover,
+    .ink-contact-link:focus-visible {
+      border-bottom-color: var(--ink-sumi);
+      outline: none;
+    }
+
+    .ink-contact-btn svg,
+    .ink-contact-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--ink-charcoal);
+    }
+
+    .contact-label-muted {
+      color: var(--ink-graphite);
+    }
+
+    .contact-dot {
+      color: var(--ink-faint);
+      margin: 0 -2px;
+    }
+
+    .ink-contact-btn.is-copied-feedback {
+      border-bottom-color: var(--pigment-sage);
+    }
+
+    /* Discord: brand blurple hover instead of sage */
+    .contact-discord {
+      --contact-wash: rgba(88, 101, 242, 0.2);
+    }
+
+    .contact-discord:hover,
+    .contact-discord:focus-visible,
+    .contact-discord.is-copied-feedback {
+      border-bottom-color: #5865f2;
+    }
+
+    .contact-discord:hover svg,
+    .contact-discord:focus-visible svg {
+      color: #5865f2;
+    }
+
+    .ink-mailto-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin-left: 4px;
+      border-radius: 50%;
+      color: var(--ink-graphite);
+      border: 1px solid transparent;
+      transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+    }
+
+    .ink-mailto-launch:hover,
+    .ink-mailto-launch:focus-visible {
+      color: var(--ink-sumi);
+      border-color: rgba(34, 31, 27, 0.24);
+      background-color: var(--pigment-peach-wash);
+      outline: none;
+    }
+
+    .ink-mailto-launch svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* =========================================================================
+       6. SECTION HEADINGS
+       ========================================================================= */
     section + section {
-      margin-top: 64px;
+      margin-top: 68px;
     }
 
     @media (min-width: 640px) {
       section + section {
-        margin-top: 80px;
+        margin-top: 84px;
       }
     }
 
-    .hero {
-      padding-bottom: 40px;
-      margin-bottom: 48px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .hero-title-wrap {
-      position: relative;
-      display: inline-block;
-      margin-bottom: 14px;
-    }
-
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(2.85rem, 8vw, 4.5rem);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.02;
-      color: var(--text-primary);
-      cursor: default;
-      text-shadow: 0 0 38px rgba(212, 138, 90, 0.14);
-    }
-
-    /* Two-tone warm amber to muted watercolor blue underline */
-    .hero-title-wrap::after {
-      content: "";
-      display: block;
-      width: 74%;
-      height: 2px;
-      margin-top: 10px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, var(--accent-amber) 0%, var(--accent-blue) 68%, transparent 100%);
-      opacity: 0.8;
-    }
-
-    .hero-subtitle {
-      font-size: clamp(1.02rem, 2.5vw, 1.2rem);
-      font-weight: 400;
-      color: var(--accent-blue-light);
-      margin-bottom: 26px;
-      cursor: default;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 44px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 500;
-      border: 1px solid var(--accent-blue-border);
-      background-color: var(--bg-card);
-      color: var(--text-primary);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      cursor: pointer;
-      transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
-    }
-
-    .btn:hover,
-    .btn:focus-visible {
-      background-color: var(--accent-blue-soft);
-      border-color: var(--accent-blue-light);
-      color: var(--accent-blue-light);
-      outline: none;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background-color: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: #f6dec9;
-    }
-
-    .btn-primary:hover,
-    .btn-primary:focus-visible {
-      background-color: rgba(212, 138, 90, 0.25);
-      border-color: var(--accent-gold);
-      color: #ffffff;
-    }
-
-    .btn svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
 
     /* =========================================================================
-       5. SECTION HEADINGS
-       ========================================================================= */
-    .section-heading {
-      font-family: var(--font-display);
-      font-size: clamp(1.45rem, 3.2vw, 1.85rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      margin-bottom: 22px;
-      cursor: default;
-    }
-
-    /* =========================================================================
-       6. PORTFOLIO TRACK CARDS & ACTIVE PLAYING GRADIENTS
+       7. PORTFOLIO TRACKS — OPEN SCORE ROWS & WET WATERCOLOR BLOOMS
        ========================================================================= */
     .track-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
-    /* Non-clickable surface: no hover state on card itself */
     .track-card {
       position: relative;
-      overflow: hidden;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 18px 16px 16px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      padding: 24px 6px 22px;
+      border-bottom: 1px solid var(--line-pencil);
       cursor: default;
-      transition: border-color 0.45s ease, box-shadow 0.45s ease;
     }
 
     @media (min-width: 640px) {
       .track-card {
-        padding: 20px 22px 18px;
+        padding: 28px 14px 25px;
       }
     }
 
-    /* Active gradient layer: visible ONLY while playing, with fluid movement */
+    /* Wet-on-paper watercolor brushstroke wash blooming behind active playing track */
     .track-mood-bg {
       position: absolute;
-      inset: 0;
+      inset: -10px -24px;
       z-index: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.45s ease;
       background-image: var(--track-gradient, none);
-      background-size: 300% 300%;
-      background-position: 0% 50%;
-    }
-
-    .track-mood-bg::after {
-      content: "";
-      position: absolute;
-      inset: -35%;
-      background: radial-gradient(
-        circle 38% at 50% 50%,
-        var(--track-sweep, rgba(255, 255, 255, 0.14)),
-        transparent 70%
-      );
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      transform: translate3d(-28%, -12%, 0);
+      background-size: 100% 100%;
+      filter: url(#watercolor-bleed);
+      transition: opacity 0.65s ease;
     }
 
     .track-card.is-playing .track-mood-bg {
       opacity: 1;
-      animation: gradientFlow 4.8s ease-in-out infinite;
+      animation: watercolorBreathe 7s ease-in-out infinite alternate;
     }
 
-    .track-card.is-playing .track-mood-bg::after {
-      opacity: 1;
-      animation: gradientSweep 5.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes gradientFlow {
+    @keyframes watercolorBreathe {
       0% {
         background-position: 0% 45%;
+        transform: scale(0.995, 0.98);
       }
-      50% {
+      100% {
         background-position: 100% 55%;
+        transform: scale(1.01, 1.02);
       }
-      100% {
-        background-position: 0% 45%;
-      }
-    }
-
-    @keyframes gradientSweep {
-      0% {
-        transform: translate3d(-32%, -14%, 0) scale(1);
-      }
-      50% {
-        transform: translate3d(18%, 12%, 0) scale(1.12);
-      }
-      100% {
-        transform: translate3d(34%, -10%, 0) scale(1.04);
-      }
-    }
-
-    /* Subtle dark scrim for text readability on active gradients */
-    .track-card.is-playing::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      background: rgba(11, 10, 10, 0.28);
-      pointer-events: none;
-    }
-
-    .track-card.is-playing {
-      border-color: var(--track-border, var(--accent-border));
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.46), 0 0 24px var(--track-glow, rgba(212, 138, 90, 0.2));
     }
 
     .track-content {
@@ -461,36 +549,36 @@
       z-index: 1;
       display: flex;
       align-items: flex-start;
-      gap: 14px;
+      gap: 15px;
     }
 
     @media (min-width: 640px) {
       .track-content {
-        gap: 18px;
+        gap: 20px;
       }
     }
 
+    /* Delicate ink-ring Play button (echoing Screenshot 2's minimal circle control) */
     .play-btn {
       width: 46px;
       height: 46px;
       border-radius: 50%;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 3px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(143, 170, 198, 0.06);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
+      background-color: rgba(255, 253, 247, 0.55);
+      border: 1px solid rgba(34, 31, 27, 0.34);
+      color: var(--ink-sumi);
       cursor: pointer;
       transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     }
 
     .play-btn:hover,
     .play-btn:focus-visible {
-      border-color: var(--accent-border);
-      color: var(--accent-gold);
-      background: var(--accent-soft);
+      background-color: var(--track-btn-tint, var(--pigment-sage-wash));
+      border-color: var(--ink-sumi);
       outline: none;
     }
 
@@ -499,15 +587,14 @@
     }
 
     .track-card.is-playing .play-btn {
-      background-color: var(--accent-amber);
-      border-color: var(--accent-amber);
-      color: #0b0a0a;
-      box-shadow: 0 0 16px rgba(212, 138, 90, 0.42);
+      background-color: var(--ink-sumi);
+      border-color: var(--ink-sumi);
+      color: var(--paper-base);
     }
 
     .play-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       display: block;
     }
 
@@ -517,191 +604,195 @@
     }
 
     .track-title {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.6vw, 1.44rem);
       font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text-primary);
-      line-height: 1.3;
+      letter-spacing: 0.005em;
+      color: var(--ink-sumi);
+      line-height: 1.22;
       margin-bottom: 4px;
       cursor: default;
     }
 
-    .track-card.is-playing .track-title {
-      color: #ffffff;
-    }
-
     .track-desc {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: var(--ink-graphite);
+      line-height: 1.54;
       margin-bottom: 12px;
       cursor: default;
     }
 
     .track-card.is-playing .track-desc {
-      color: rgba(246, 241, 235, 0.92);
+      color: var(--ink-charcoal);
     }
 
-    /* Sleek 3px line seek slider (volume-slider style) */
+    /* Real Watercolor Ink-Wash Audio Waveform Scrubber */
     .track-controls {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
     }
 
     .slider-hit {
+      --seek-pct: 0%;
       flex: 1;
-      height: 26px;
+      height: 36px;
       display: flex;
       align-items: center;
       cursor: pointer;
       touch-action: none;
       position: relative;
+      outline: none;
     }
 
-    .slider-track {
-      width: 100%;
-      height: 3px;
-      border-radius: var(--radius-pill);
-      background-color: rgba(143, 170, 198, 0.24);
+    .slider-hit:focus-visible::after {
+      content: "";
+      position: absolute;
+      inset: -2px -4px;
+      border-radius: 4px;
+      border: 1px dashed var(--ink-charcoal);
+      pointer-events: none;
+    }
+
+    .wave-stage {
       position: relative;
-      transition: height 140ms ease, background-color 140ms ease;
+      width: 100%;
+      height: 34px;
     }
 
-    .slider-hit:hover .slider-track {
-      height: 4px;
-      background-color: rgba(143, 170, 198, 0.36);
-    }
-
-    .slider-fill {
+    .wave-svg {
       position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
     }
 
-    .slider-thumb {
+    /* Resting graphite/watercolor silhouette */
+    .wave-base .wave-area {
+      fill: var(--track-wave-rest-fill, rgba(72, 78, 76, 0.11));
+      transition: fill 220ms ease;
+    }
+
+    .wave-base .wave-crest {
+      fill: none;
+      stroke: var(--track-wave-rest-stroke, rgba(54, 51, 46, 0.34));
+      stroke-width: 1.1;
+      vector-effect: non-scaling-stroke;
+      transition: stroke 220ms ease;
+    }
+
+    .wave-base .wave-spine {
+      stroke: rgba(44, 40, 35, 0.22);
+      stroke-width: 0.85;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .slider-hit:hover .wave-base .wave-area {
+      fill: rgba(72, 78, 76, 0.17);
+    }
+
+    .slider-hit:hover .wave-base .wave-crest {
+      stroke: rgba(34, 31, 27, 0.54);
+    }
+
+    /* Played watercolor pigment wash + sumi-ink crest */
+    .wave-active {
+      -webkit-clip-path: inset(0 calc(100% - var(--seek-pct)) 0 0);
+      clip-path: inset(0 calc(100% - var(--seek-pct)) 0 0);
+      pointer-events: none;
+    }
+
+    .wave-active .wave-area {
+      fill: var(--track-wave-active-fill, rgba(92, 133, 120, 0.42));
+    }
+
+    .wave-active .wave-crest {
+      fill: none;
+      stroke: var(--track-wave-active-stroke, #262320);
+      stroke-width: 1.45;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .wave-active .wave-spine {
+      stroke: rgba(34, 31, 27, 0.55);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* Fountain-pen ink playhead needle (no digital glowing neon dot) */
+    .wave-playhead {
       position: absolute;
-      top: 50%;
-      left: 0%;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background-color: #f6f1eb;
-      border: 2px solid var(--accent-amber);
-      box-shadow: 0 0 8px rgba(212, 138, 90, 0.65);
-      transform: translate(-50%, -50%) scale(0.75);
+      top: 3px;
+      bottom: 3px;
+      left: var(--seek-pct);
+      width: 1.5px;
+      background-color: var(--ink-sumi);
+      transform: translateX(-50%);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 150ms ease, transform 150ms ease;
+      transition: opacity 160ms ease;
     }
 
-    .track-card.is-playing .slider-thumb,
-    .slider-hit:hover .slider-thumb {
+    .wave-playhead::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 55.5%;
+      width: 6px;
+      height: 6px;
+      background-color: var(--paper-base);
+      border: 1.5px solid var(--ink-sumi);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .track-card.is-playing .wave-playhead,
+    .slider-hit:hover .wave-playhead,
+    .slider-hit.is-seeking .wave-playhead {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
     }
 
     .track-time {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--accent-blue);
-      opacity: 0.88;
+      font-family: var(--font-serif);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--ink-graphite);
       white-space: nowrap;
-      min-width: 82px;
+      min-width: 78px;
       text-align: right;
       user-select: none;
       cursor: default;
     }
 
     .track-card.is-playing .track-time {
-      color: var(--text-primary);
-      opacity: 1;
-    }
-
-    /* =========================================================================
-       7. PROJECTS SECTION (RESUME-BASED EXPERIENCE & CREDITS, STATIC CARDS)
-       ========================================================================= */
-    .projects-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .project-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      cursor: default;
-    }
-
-    .project-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px 16px;
-      margin-bottom: 4px;
-    }
-
-    .project-title {
-      font-family: var(--font-display);
-      font-size: 1.04rem;
+      color: var(--ink-sumi);
       font-weight: 600;
-      color: var(--text-primary);
-      cursor: default;
-    }
-
-    .project-period {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--accent-blue);
-      cursor: default;
-    }
-
-    .project-role {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--accent-gold);
-      margin-bottom: 8px;
-      cursor: default;
-    }
-
-    .project-desc {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-      cursor: default;
     }
 
     /* =========================================================================
-       8. FOOTER / GET IN TOUCH (ALL 3 CONTACTS)
+       9. FOOTER / GET IN TOUCH
        ========================================================================= */
     .footer {
-      margin-top: 72px;
-      padding-top: 36px;
-      border-top: 1px solid var(--border-subtle);
+      margin-top: 64px;
+      padding-top: 0;
+      border-top: none;
     }
 
     .footer-heading {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.75rem, 3.5vw, 2.2rem);
+      font-weight: 500;
+      color: var(--ink-sumi);
       margin-bottom: 18px;
       cursor: default;
     }
 
     .footer-bottom {
-      margin-top: 28px;
+      margin-top: 34px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -710,15 +801,16 @@
     }
 
     .copyright {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
       cursor: default;
     }
 
     /* =========================================================================
-       9. STICKY BOTTOM MINI-PLAYER (WARM AMBER + WATERCOLOR BLUE ACCENT)
+       10. STICKY VELLUM PAPER MINI-PLAYER
        ========================================================================= */
     .mini-player {
       position: fixed;
@@ -726,24 +818,15 @@
       right: 0;
       bottom: 0;
       z-index: 60;
-      background: rgba(14, 13, 16, 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.64);
+      background: var(--paper-vellum);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line-ink);
+      box-shadow: 0 -8px 28px rgba(34, 31, 27, 0.07);
       transform: translateY(110%);
       opacity: 0;
       pointer-events: none;
       transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
-    }
-
-    .mini-player::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, var(--accent-amber) 0%, var(--accent-blue) 55%, rgba(143, 170, 198, 0.25) 100%);
     }
 
     .mini-player.is-visible {
@@ -753,9 +836,9 @@
     }
 
     .mini-player-inner {
-      max-width: 880px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 10px 18px 12px;
+      padding: 10px 20px 12px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -763,7 +846,7 @@
 
     @media (min-width: 640px) {
       .mini-player-inner {
-        padding: 12px 32px;
+        padding: 11px 40px 13px;
         gap: 18px;
       }
     }
@@ -782,21 +865,21 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent-blue);
+      color: var(--ink-charcoal);
       cursor: pointer;
       transition: color var(--transition), background-color var(--transition);
     }
 
     .mini-icon-btn:hover,
     .mini-icon-btn:focus-visible {
-      color: var(--accent-blue-light);
-      background: var(--accent-blue-soft);
+      color: var(--ink-sumi);
+      background: rgba(34, 31, 27, 0.06);
       outline: none;
     }
 
     .mini-icon-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
     }
 
     .mini-play-btn {
@@ -806,15 +889,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background-color: var(--accent-amber);
-      color: #0b0a0a;
+      background-color: var(--ink-sumi);
+      color: var(--paper-base);
       cursor: pointer;
       transition: transform var(--transition), background-color var(--transition);
     }
 
     .mini-play-btn:hover,
     .mini-play-btn:focus-visible {
-      background-color: var(--accent-gold);
+      background-color: #000000;
       outline: none;
     }
 
@@ -823,8 +906,8 @@
     }
 
     .mini-play-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
     }
 
     .mini-center {
@@ -837,15 +920,16 @@
 
     .mini-meta-row {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 10px;
     }
 
     .mini-title {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--ink-sumi);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -853,9 +937,11 @@
     }
 
     .mini-time {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--accent-blue);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      color: var(--ink-graphite);
       white-space: nowrap;
       flex-shrink: 0;
       cursor: default;
@@ -871,53 +957,106 @@
 
     .mini-progress-track {
       width: 100%;
-      height: 3px;
-      border-radius: var(--radius-pill);
-      background: rgba(143, 170, 198, 0.22);
+      height: 1.5px;
+      background: rgba(34, 31, 27, 0.2);
       position: relative;
       transition: height 140ms ease;
     }
 
     .mini-progress-hit:hover .mini-progress-track {
-      height: 4px;
+      height: 2.5px;
     }
 
     .mini-progress-fill {
       height: 100%;
       width: 0%;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
+      background: var(--ink-sumi);
     }
 
     .mini-progress-thumb {
       position: absolute;
       top: 50%;
       left: 0%;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #f6f1eb;
-      border: 2px solid var(--accent-amber);
-      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 7px;
+      background-color: var(--paper-base);
+      border: 1.5px solid var(--ink-sumi);
+      transform: translate(-50%, -50%) rotate(45deg);
       pointer-events: none;
     }
 
+    .mini-volume {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-left: 4px;
+    }
+
+    @media (min-width: 560px) {
+      .mini-volume {
+        display: flex;
+      }
+    }
+
+    .mini-vol-hit {
+      width: 68px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .mini-vol-track {
+      width: 100%;
+      height: 1.5px;
+      background: rgba(34, 31, 27, 0.2);
+      position: relative;
+    }
+
+    .mini-vol-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--ink-charcoal);
+    }
+
+    .mini-vol-thumb {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 6px;
+      height: 6px;
+      background-color: var(--paper-base);
+      border: 1.5px solid var(--ink-sumi);
+      transform: translate(-50%, -50%) rotate(45deg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+
+    .mini-vol-hit:hover .mini-vol-thumb,
+    .mini-vol-hit:focus-visible .mini-vol-thumb {
+      opacity: 1;
+    }
+
     /* =========================================================================
-       10. TOAST NOTIFICATION
+       11. PAPER & INK TOAST NOTE
        ========================================================================= */
     .toast {
       position: fixed;
       left: 50%;
       bottom: 24px;
-      transform: translate(-50%, 16px);
-      background: rgba(18, 17, 20, 0.96);
-      border: 1px solid var(--accent-blue-border);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 10px 18px;
-      border-radius: var(--radius-pill);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.64);
+      transform: translate(-50%, 14px);
+      background: #23211e;
+      color: var(--paper-base);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.96rem;
+      letter-spacing: 0.01em;
+      padding: 8px 20px;
+      border-radius: 2px;
+      box-shadow: 0 10px 26px rgba(34, 31, 27, 0.18);
       opacity: 0;
       pointer-events: none;
       z-index: 100;
@@ -925,7 +1064,7 @@
     }
 
     body.has-mini-player .toast {
-      bottom: 94px;
+      bottom: 92px;
     }
 
     .toast.is-visible {
@@ -935,105 +1074,136 @@
   </style>
 </head>
 <body>
-  <!-- Dual-tone warm amber & muted watercolor blue ambient backdrop + bokeh canvas -->
-  <div class="ambient-backdrop" aria-hidden="true">
-    <div class="ambient-glow-drift"></div>
-  </div>
-  <canvas id="bokeh-canvas" aria-hidden="true"></canvas>
+  <!-- Hidden SVG Filters for Authentic Wet Watercolor Edges & Charcoal Ink Texture -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="watercolor-bleed" x="-25%" y="-35%" width="150%" height="170%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
 
-  <!-- Minimal Top Bar: EN / RU language switcher -->
-  <nav class="top-bar" aria-label="Language Navigation">
-    <div class="top-bar-inner">
+  <!-- Sunlit Cotton Paper Backdrop, Wet Watercolor Washes & Dappled Sunlight Motes -->
+  <div class="paper-stage" aria-hidden="true">
+    <div class="watercolor-underpainting">
+      <div class="wc-blob-top-right"></div>
+      <div class="wc-blob-bottom-left"></div>
+    </div>
+    <div class="scene-mood-layer" id="scene-mood-a"></div>
+    <div class="scene-mood-layer" id="scene-mood-b"></div>
+  </div>
+  <canvas id="sunlight-canvas" aria-hidden="true"></canvas>
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <main class="page-wrapper" id="top">
+    <div class="lang-corner">
       <div class="lang-toggle" role="group" aria-label="Language Switcher">
         <button class="lang-btn is-active" type="button" data-lang="en">EN</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
         <button class="lang-btn" type="button" data-lang="ru">RU</button>
       </div>
     </div>
-  </nav>
 
-  <main class="page-wrapper" id="top">
     <!-- =======================================================================
-         HERO SECTION
+         HERO
          ======================================================================= -->
     <header class="hero">
-      <div class="hero-title-wrap">
-        <h1 class="hero-title">KIRIKAJI</h1>
+      <div class="hero-main">
+        <div class="hero-text">
+          <h1 class="hero-title">KIRIKAJI</h1>
+          <p class="hero-subtitle" data-i18n="subtitle">Composer for Games &amp; Animation</p>
+        </div>
+        <figure class="hero-avatar">
+          <span class="hero-avatar-halo" aria-hidden="true"></span>
+          <img src="img/avatar.jpg" width="400" height="400" alt="KIRIKAJI" decoding="async" />
+        </figure>
       </div>
-      <p class="hero-subtitle" data-i18n="subtitle"></p>
 
       <div class="action-row">
-        <button class="btn btn-primary" type="button" data-copy-email>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-          </svg>
-          <span data-i18n="emailBtn">Email: belik1409@gmail.com</span>
-        </button>
+        <div class="ink-contact-item" data-email-group>
+          <button class="ink-contact-btn" type="button" data-copy-email style="--contact-wash: var(--pigment-peach-wash)">
+            <span class="email-icon-slot" aria-hidden="true"></span>
+            <span class="email-addr-label">kirikaji@yandex.ru</span>
+          </button>
+          <a class="ink-mailto-launch" href="mailto:kirikaji@yandex.ru" data-mailto-link aria-label="Open email client" title="Open email client">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
 
-        <button class="btn" type="button" data-copy-discord>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span class="discord-btn-label">Discord: kirikaji</span>
-        </button>
+        <div class="ink-contact-item">
+          <button class="ink-contact-btn contact-discord" type="button" data-copy-discord>
+            <span class="discord-icon-slot" aria-hidden="true"></span>
+            <span class="contact-label-muted">Discord</span>
+            <span class="contact-dot" aria-hidden="true">&middot;</span>
+            <span class="discord-handle-label">kirikaji</span>
+          </button>
+        </div>
 
-        <a class="btn telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m22 2-7 20-4-9-9-4Z" />
-            <path d="M22 2 11 13" />
-          </svg>
-          <span class="telegram-btn-label">Telegram: @syu_ichi</span>
-        </a>
+        <div class="ink-contact-item">
+          <a class="ink-contact-link telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer" style="--contact-wash: var(--pigment-sky-wash)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+            <span class="contact-label-muted">Telegram</span>
+            <span class="contact-dot" aria-hidden="true">&middot;</span>
+            <span class="telegram-handle-label">@syu_ichi</span>
+          </a>
+        </div>
       </div>
     </header>
 
     <!-- =======================================================================
-         PORTFOLIO TRACKS SECTION
+         PORTFOLIO TRACKS SECTION (WATERCOLOR SCORE & REAL SILK WAVEFORMS)
          ======================================================================= -->
-    <section id="portfolio" aria-labelledby="portfolio-heading">
-      <h2 class="section-heading" id="portfolio-heading" data-i18n="portfolioHeading"></h2>
+    <section id="portfolio" aria-label="Portfolio">
       <div class="track-list" id="track-list"></div>
     </section>
 
     <!-- =======================================================================
-         PROJECTS SECTION (RESUME-BASED EXPERIENCE & CREDITS)
-         ======================================================================= -->
-    <section id="projects" aria-labelledby="projects-heading">
-      <h2 class="section-heading" id="projects-heading" data-i18n="projectsHeading"></h2>
-      <div class="projects-list" id="projects-list"></div>
-    </section>
-
-    <!-- =======================================================================
-         FOOTER / GET IN TOUCH (ALL 3 CONTACTS)
+         FOOTER / GET IN TOUCH
          ======================================================================= -->
     <footer class="footer">
       <h2 class="footer-heading" data-i18n="contactHeading"></h2>
 
       <div class="action-row">
-        <button class="btn btn-primary" type="button" data-copy-email>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-          </svg>
-          <span data-i18n="emailBtn">Email: belik1409@gmail.com</span>
-        </button>
+        <div class="ink-contact-item" data-email-group>
+          <button class="ink-contact-btn" type="button" data-copy-email style="--contact-wash: var(--pigment-peach-wash)">
+            <span class="email-icon-slot" aria-hidden="true"></span>
+            <span class="email-addr-label">kirikaji@yandex.ru</span>
+          </button>
+          <a class="ink-mailto-launch" href="mailto:kirikaji@yandex.ru" data-mailto-link aria-label="Open email client" title="Open email client">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
 
-        <button class="btn" type="button" data-copy-discord>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span class="discord-btn-label">Discord: kirikaji</span>
-        </button>
+        <div class="ink-contact-item">
+          <button class="ink-contact-btn contact-discord" type="button" data-copy-discord>
+            <span class="discord-icon-slot" aria-hidden="true"></span>
+            <span class="contact-label-muted">Discord</span>
+            <span class="contact-dot" aria-hidden="true">&middot;</span>
+            <span class="discord-handle-label">kirikaji</span>
+          </button>
+        </div>
 
-        <a class="btn telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m22 2-7 20-4-9-9-4Z" />
-            <path d="M22 2 11 13" />
-          </svg>
-          <span class="telegram-btn-label">Telegram: @syu_ichi</span>
-        </a>
+        <div class="ink-contact-item">
+          <a class="ink-contact-link telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer" style="--contact-wash: var(--pigment-sky-wash)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+            <span class="contact-label-muted">Telegram</span>
+            <span class="contact-dot" aria-hidden="true">&middot;</span>
+            <span class="telegram-handle-label">@syu_ichi</span>
+          </a>
+        </div>
       </div>
 
       <div class="footer-bottom">
@@ -1043,14 +1213,14 @@
   </main>
 
   <!-- =========================================================================
-       STICKY BOTTOM MINI-PLAYER
+       STICKY VELLUM PAPER MINI-PLAYER
        ========================================================================= -->
   <aside class="mini-player" id="mini-player" aria-label="Audio Player">
     <div class="mini-player-inner">
       <div class="mini-controls">
         <button class="mini-icon-btn" type="button" id="mini-prev-btn" aria-label="Previous track">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="5" y="5" width="2.5" height="14" rx="1" />
+            <rect x="5" y="5" width="2.2" height="14" rx="0.8" />
             <polygon points="19,5 9,12 19,19" />
           </svg>
         </button>
@@ -1064,7 +1234,7 @@
         <button class="mini-icon-btn" type="button" id="mini-next-btn" aria-label="Next track">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <polygon points="5,5 15,12 5,19" />
-            <rect x="16.5" y="5" width="2.5" height="14" rx="1" />
+            <rect x="16.8" y="5" width="2.2" height="14" rx="0.8" />
           </svg>
         </button>
       </div>
@@ -1082,6 +1252,22 @@
           </div>
         </div>
       </div>
+
+      <div class="mini-volume">
+        <button class="mini-icon-btn" type="button" id="mini-mute-btn" aria-label="Mute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+        <div class="mini-vol-hit" id="mini-vol-hit" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="mini-vol-track">
+            <div class="mini-vol-fill" id="mini-vol-fill"></div>
+            <span class="mini-vol-thumb" id="mini-vol-thumb"></span>
+          </div>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -1089,207 +1275,250 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- =========================================================================
-       JAVASCRIPT: PORTFOLIO_DATA, I18N, AUDIO ENGINE & BOKEH CANVAS
+       JAVASCRIPT: PORTFOLIO_DATA, SINGLE-COMMIT SEEK ENGINE & SUNLIGHT CANVAS
        ========================================================================= -->
   <script>
     const PORTFOLIO_DATA = {
       contact: {
-        email: "belik1409@gmail.com",
+        email: "kirikaji@yandex.ru",
         discord: "kirikaji",
         telegramHandle: "@syu_ichi",
         telegramUrl: "https://t.me/syu_ichi"
       },
       ui: {
         en: {
-          subtitle: "Game Composer",
-          emailBtn: "Email: belik1409@gmail.com",
+          subtitle: "Composer for Games & Animation",
+          mailtoAria: "Open in email app",
           portfolioHeading: "Portfolio",
-          projectsHeading: "Projects",
           contactHeading: "Get in Touch",
-          emailCopied: "Email copied",
-          discordCopied: "Discord copied: kirikaji",
-          projects: [
-            {
-              title: "ROCKSTONE",
-              period: "Dec 2025 — Present",
-              role: "Sound Designer",
-              desc: "Interactive audio production, tactile gameplay sound feedback, mixing, and audio asset optimization for mobile and browser games."
-            },
-            {
-              title: "Blood Accord (PC / Steam)",
-              period: "In Development",
-              role: "Composer & Sound Designer",
-              desc: "Original soundtrack and game audio for an indie narrative visual novel: neoclassical piano and strings, atmospheric ambient, and dramatic hybrid cues."
-            },
-            {
-              title: "Living Room Studio",
-              period: "Sep 2023 — Jan 2024",
-              role: "Composer & Audio Engineer",
-              desc: "Thematic orchestral, battle, and lyrical music for a fantasy RPG project, plus mixing and mastering of voice, sound, and music."
-            }
-          ]
+          emailCopied: "Email copied — kirikaji@yandex.ru",
+          discordCopied: "Discord copied — kirikaji",
+          audioError: "Could not play audio — please check connection",
+          playTrackAria: "Play",
+          pauseTrackAria: "Pause",
+          muteAria: "Mute",
+          unmuteAria: "Unmute"
         },
         ru: {
-          subtitle: "Игровой композитор",
-          emailBtn: "Почта: belik1409@gmail.com",
+          subtitle: "Композитор для игр и анимации",
+          mailtoAria: "Открыть почтовый клиент",
           portfolioHeading: "Портфолио",
-          projectsHeading: "Проекты",
           contactHeading: "Связаться",
-          emailCopied: "Почта скопирована",
-          discordCopied: "Discord скопирован: kirikaji",
-          projects: [
-            {
-              title: "ROCKSTONE",
-              period: "Дек 2025 — н.в.",
-              role: "Саунд-дизайнер",
-              desc: "Интерактивный аудио-продакшн, тактильный звуковой фидбек игровых механик, сведение и оптимизация аудио-ассетов для мобильных и браузерных игр."
-            },
-            {
-              title: "Blood Accord (PC / Steam)",
-              period: "В разработке",
-              role: "Композитор и саунд-дизайнер",
-              desc: "Оригинальный саундтрек и игровое аудио для инди-визуальной новеллы: неоклассическое фортепиано и струнные, атмосферный эмбиент и драматические гибридные кульминации."
-            },
-            {
-              title: "Living Room Studio",
-              period: "Сен 2023 — Янв 2024",
-              role: "Композитор и звукорежиссёр",
-              desc: "Тематическая оркестровая, боевая и лирическая музыка для фэнтезийного RPG-проекта, а также сведение и мастеринг голоса, звуков и музыки."
-            }
-          ]
+          emailCopied: "Почта скопирована — kirikaji@yandex.ru",
+          discordCopied: "Discord скопирован — kirikaji",
+          audioError: "Не удалось воспроизвести аудио — проверьте соединение",
+          playTrackAria: "Воспроизвести",
+          pauseTrackAria: "Пауза",
+          muteAria: "Выключить звук",
+          unmuteAria: "Включить звук"
         }
       },
       tracks: [
         {
           id: "distant-fields",
           file: "audio/distant-fields.mp3",
-          fallbackDuration: 105,
+          fallbackDuration: 101,
           title: {
             en: "Melodic Overworld & Exploration",
-            ru: "Мелодический эмбиент и исследование мира"
+            ru: "Мелодическая тема мира и путешествия"
           },
           description: {
-            en: "Lyrical flute and warm acoustic layers for open horizons and emotional journeys.",
-            ru: "Певучая флейта и тёплая акустика для открытых пространств и сюжетного путешествия."
+            en: "Lyrical woodwinds, piano, and warm harmonic layers for open worlds and emotional journeys.",
+            ru: "Певучие духовые, фортепиано и тёплая гармония для открытых пространств и сюжетного путешествия."
           },
-          // Track 1: Muted contrasting crimson / terracotta red
-          border: "rgba(208, 102, 92, 0.52)",
-          glow: "rgba(182, 74, 66, 0.24)",
-          sweep: "rgba(232, 134, 122, 0.22)",
+          // Sunlit warm peach & terracotta watercolor wash
+          btnTint: "rgba(222, 148, 122, 0.24)",
+          waveRestFill: "rgba(148, 92, 76, 0.11)",
+          waveRestStroke: "rgba(128, 76, 62, 0.38)",
+          waveActiveFill: "rgba(212, 126, 98, 0.44)",
+          waveActiveStroke: "#8a4332",
           gradient:
-            "linear-gradient(125deg, rgba(148, 48, 44, 0.44) 0%, rgba(182, 74, 64, 0.36) 32%, rgba(164, 62, 58, 0.38) 64%, rgba(196, 94, 78, 0.34) 85%, rgba(132, 42, 40, 0.44) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(232, 162, 134, 0.34), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(242, 206, 158, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 70% 55% at 20% 18%, rgba(232, 162, 134, 0.26), transparent 68%), radial-gradient(ellipse 64% 52% at 82% 82%, rgba(238, 198, 144, 0.22), transparent 68%)",
+          waveform: [46,48,45,46,51,58,62,63,67,75,83,76,72,77,83,80,67,59,60,57,44,47,62,64,61,64,73,93,100,85,76,83,69,57,60,73,73,72,73,76,83,75,63,57,67,66,74,76,76,72,59,46,51,70,73,71,74,90,91,77,55,53,66,64,49,48,61,58,41,36,50,59,65,71,76,75,61,47,46,52,57,67,68,61,54,52,50,46,54,61,62,69,73,69,55,47,46,50,54,53,56,67,70,61,48,42,40,40,46,47,41,41,49,63,59,46,43,54,69,58,53,67,78,66,49,47,57,58,57,59,61,53,47,46,47,46,46,48,48,50]
         },
         {
           id: "battle",
           file: "audio/battle.mp3",
-          fallbackDuration: 70,
+          fallbackDuration: 40,
           title: {
-            en: "Dramatic Orchestral Battle",
-            ru: "Драматическая оркестровая боевая тема"
+            en: "Dramatic Hybrid Action & Battle",
+            ru: "Драматический экшен и боевая тема"
           },
           description: {
-            en: "Driving percussion, sweeping strings, and acoustic tension for pivotal encounters.",
-            ru: "Динамичная перкуссия, широкие струнные и напряжение для переломных столкновений."
+            en: "Rhythmic acoustic guitar, driving percussion, soaring strings, and choral swells for dynamic encounters.",
+            ru: "Ритмичная акустическая гитара, плотная перкуссия, полётные струнные и хоровой подъём для динамичных схваток."
           },
-          // Track 2: Muted cool pine / forest green
-          border: "rgba(96, 152, 124, 0.52)",
-          glow: "rgba(62, 118, 92, 0.24)",
-          sweep: "rgba(134, 188, 160, 0.22)",
+          // NieR City Ruins dappled forest-sage & sunlit celadon watercolor wash
+          btnTint: "rgba(116, 166, 146, 0.26)",
+          waveRestFill: "rgba(68, 106, 92, 0.12)",
+          waveRestStroke: "rgba(58, 94, 82, 0.38)",
+          waveActiveFill: "rgba(98, 152, 132, 0.44)",
+          waveActiveStroke: "#2f5c4e",
           gradient:
-            "linear-gradient(125deg, rgba(34, 78, 60, 0.46) 0%, rgba(54, 108, 84, 0.38) 32%, rgba(72, 128, 102, 0.36) 62%, rgba(46, 94, 74, 0.42) 85%, rgba(28, 66, 52, 0.46) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(122, 174, 152, 0.34), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(186, 212, 166, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 72% 55% at 22% 18%, rgba(116, 168, 146, 0.27), transparent 68%), radial-gradient(ellipse 64% 52% at 82% 80%, rgba(178, 208, 158, 0.22), transparent 68%)",
+          waveform: [5,11,17,26,41,51,51,55,68,68,64,64,61,53,45,40,48,77,86,84,81,78,78,79,83,92,83,76,81,76,74,80,94,91,81,84,84,78,74,83,95,87,78,81,76,71,79,93,94,81,80,79,68,67,78,89,82,81,86,84,82,85,94,90,81,83,82,79,88,97,100,87,78,82,85,82,90,98,93,90,87,82,75,77,88,97,88,82,86,80,77,83,94,95,86,88,86,79,76,84,95,87,80,85,80,75,82,92,90,78,79,82,73,73,83,91,82,80,88,87,87,90,98,94,84,87,85,82,90,96,96,81,64,59,52,39,32,24,13,6]
         },
         {
           id: "yroom",
           file: "audio/yroom.mp3",
-          fallbackDuration: 145,
+          fallbackDuration: 114,
           title: {
-            en: "Atmospheric Sci-Fi Ambient",
-            ru: "Атмосферный научпоп / сай-фай эмбиент"
+            en: "Atmospheric Mystery & Sci-Fi Ambient",
+            ru: "Атмосферный мистический и сай-фай эмбиент"
           },
           description: {
-            en: "Expansive atmospheric synths and brooding textures for mystery and isolation.",
-            ru: "Глубокие атмосферные текстуры и нарастающий саспенс для сцен тайны и уединения."
+            en: "Reverberant piano notes and deep evolving synth pads for mystery, suspense, and isolation.",
+            ru: "Холодные ноты фортепиано в пространстве и глубокие синт-пэды для сцен тайны, саспенса и уединения."
           },
-          // Track 3: Muted cool steel cyan-blue
-          border: "rgba(104, 154, 194, 0.52)",
-          glow: "rgba(56, 108, 152, 0.24)",
-          sweep: "rgba(146, 194, 228, 0.22)",
+          // Misty sky-slate & cool shadow blue watercolor wash
+          btnTint: "rgba(124, 158, 188, 0.25)",
+          waveRestFill: "rgba(72, 96, 118, 0.11)",
+          waveRestStroke: "rgba(62, 86, 108, 0.38)",
+          waveActiveFill: "rgba(108, 146, 178, 0.44)",
+          waveActiveStroke: "#32536e",
           gradient:
-            "linear-gradient(125deg, rgba(30, 62, 96, 0.48) 0%, rgba(52, 104, 142, 0.38) 34%, rgba(76, 132, 168, 0.34) 64%, rgba(42, 82, 118, 0.44) 86%, rgba(26, 54, 84, 0.48) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(132, 166, 196, 0.34), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(176, 196, 214, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 72% 55% at 20% 18%, rgba(124, 158, 192, 0.27), transparent 68%), radial-gradient(ellipse 64% 52% at 84% 82%, rgba(158, 182, 206, 0.22), transparent 68%)",
+          waveform: [45,42,33,24,26,41,41,35,26,20,26,46,48,39,27,24,37,48,45,36,28,25,24,38,73,86,86,81,69,68,80,83,78,70,67,78,89,93,92,76,72,84,92,100,96,78,72,79,86,86,78,65,71,89,87,77,67,66,80,91,92,88,72,66,82,94,100,93,77,69,73,82,78,62,47,50,74,91,85,71,57,52,62,75,80,72,60,62,74,76,74,64,52,64,91,88,85,87,84,85,93,96,94,90,80,83,95,96,88,81,81,82,82,86,89,87,77,56,35,23,16,12,10,7,5,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3]
         },
         {
           id: "safe-place",
           file: "audio/safe-place.mp3",
-          fallbackDuration: 98,
+          fallbackDuration: 126,
           title: {
             en: "Peaceful Hub & Safe Zone",
             ru: "Мирный хаб и безопасная зона"
           },
           description: {
-            en: "Gentle, grounded motif designed for quiet dialogues, rest areas, and reflection.",
-            ru: "Спокойная камерная тема для тихих диалогов, безопасных локаций и передышки."
+            en: "Crystalline celesta motif, fingerpicked acoustic guitar, and soft strings for quiet dialogues and rest areas.",
+            ru: "Хрустальный мотив челесты, перебор акустической гитары и мягкие струнные для тихих диалогов и передышки."
           },
-          // Track 4: Muted warm ochre-yellow
-          border: "rgba(212, 174, 94, 0.52)",
-          glow: "rgba(182, 142, 58, 0.24)",
-          sweep: "rgba(236, 204, 132, 0.22)",
+          // Dappled morning sunlight & warm chamomile-ochre wash
+          btnTint: "rgba(218, 184, 108, 0.26)",
+          waveRestFill: "rgba(132, 106, 52, 0.11)",
+          waveRestStroke: "rgba(116, 92, 42, 0.38)",
+          waveActiveFill: "rgba(206, 168, 88, 0.44)",
+          waveActiveStroke: "#785a1e",
           gradient:
-            "linear-gradient(125deg, rgba(164, 126, 48, 0.44) 0%, rgba(196, 158, 72, 0.36) 32%, rgba(178, 138, 56, 0.38) 64%, rgba(212, 174, 92, 0.34) 85%, rgba(146, 110, 42, 0.44) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(234, 202, 126, 0.36), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(206, 216, 158, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 72% 55% at 20% 18%, rgba(232, 198, 118, 0.27), transparent 68%), radial-gradient(ellipse 64% 52% at 84% 82%, rgba(196, 212, 152, 0.22), transparent 68%)",
+          waveform: [100,88,66,64,75,74,61,67,75,66,65,73,70,63,72,75,63,66,78,75,66,69,72,61,56,46,28,31,65,83,70,64,83,81,69,81,88,70,66,87,84,71,78,85,69,69,93,97,79,80,84,68,58,56,62,79,82,72,74,77,58,38,40,72,75,69,68,58,38,36,73,95,93,80,56,39,47,66,68,69,72,46,20,33,74,86,72,77,83,73,70,87,92,76,73,79,67,68,89,93,89,93,88,72,69,85,90,76,74,82,66,47,46,40,39,46,43,33,41,46,39,42,53,43,34,42,48,39,36,47,45,32,33,42,35,31,35,30,17,9]
         },
         {
           id: "instability",
           file: "audio/instability.mp3",
-          fallbackDuration: 112,
+          fallbackDuration: 97,
           title: {
             en: "Chamber Harp & Cello",
             ru: "Камерный дуэт арфы и виолончели"
           },
           description: {
-            en: "Fragile acoustic duet conveying psychological unease and delicate narrative shifts.",
-            ru: "Хрупкий камерный дуэт для психологического напряжения и тонких сюжетных сдвигов."
+            en: "Intimate acoustic duet of concert harp and solo cello for poignant drama and delicate narrative shifts.",
+            ru: "Камерный акустический дуэт арфы и сольной виолончели для тонкой драмы и эмоциональных сюжетных сцен."
           },
-          // Track 5: Muted cool night indigo-violet
-          border: "rgba(128, 142, 212, 0.52)",
-          glow: "rgba(74, 88, 172, 0.24)",
-          sweep: "rgba(162, 174, 236, 0.22)",
+          // Soft wisteria & muted iris watercolor wash
+          btnTint: "rgba(154, 150, 198, 0.25)",
+          waveRestFill: "rgba(88, 84, 128, 0.11)",
+          waveRestStroke: "rgba(76, 72, 116, 0.38)",
+          waveActiveFill: "rgba(138, 134, 186, 0.44)",
+          waveActiveStroke: "#484375",
           gradient:
-            "linear-gradient(125deg, rgba(42, 54, 122, 0.48) 0%, rgba(68, 86, 168, 0.38) 32%, rgba(88, 76, 156, 0.38) 64%, rgba(56, 72, 148, 0.42) 86%, rgba(36, 46, 108, 0.48) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(164, 160, 208, 0.34), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(196, 178, 212, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 72% 55% at 20% 18%, rgba(156, 152, 204, 0.26), transparent 68%), radial-gradient(ellipse 64% 52% at 84% 82%, rgba(188, 168, 206, 0.21), transparent 68%)",
+          waveform: [83,60,41,58,75,54,26,40,78,65,40,57,85,64,32,39,71,55,36,63,96,90,62,53,68,58,32,40,82,81,44,37,68,74,53,56,73,65,40,34,63,71,46,45,78,89,55,36,64,75,48,21,31,59,46,21,38,77,61,30,20,33,54,64,64,63,74,86,93,89,84,80,75,76,86,96,95,85,82,87,83,74,70,74,79,79,84,91,93,100,99,97,100,98,93,89,89,81,71,79,89,94,81,74,79,77,69,73,87,88,76,77,80,76,69,71,76,81,81,81,81,77,77,89,96,96,85,54,27,12,5,3,3,3,3,3,3,3,3,3]
         },
         {
           id: "reconciliation",
           file: "audio/reconciliation.mp3",
-          fallbackDuration: 124,
+          fallbackDuration: 68,
           title: {
             en: "Emotional Felt Piano",
             ru: "Эмоциональное камерное фортепиано"
           },
           description: {
-            en: "Close-miked felt piano for vulnerable confessions, memories, and heartfelt endings.",
-            ru: "Близкое приглушённое фортепиано для откровенных сцен, воспоминаний и финала."
+            en: "Close-miked felt piano for vulnerable confessions, quiet memories, and heartfelt endings.",
+            ru: "Близкое приглушённое фортепиано для откровенных сцен, тихих воспоминаний и трогательного финала."
           },
-          // Track 6: Muted dusty rose / soft pink (same calm low-glare saturation)
-          border: "rgba(216, 138, 162, 0.52)",
-          glow: "rgba(186, 104, 130, 0.24)",
-          sweep: "rgba(238, 172, 192, 0.22)",
+          // Delicate sakura / dusty blush-rose watercolor wash
+          btnTint: "rgba(218, 154, 166, 0.25)",
+          waveRestFill: "rgba(136, 84, 96, 0.11)",
+          waveRestStroke: "rgba(118, 72, 82, 0.38)",
+          waveActiveFill: "rgba(206, 136, 152, 0.44)",
+          waveActiveStroke: "#7d3d4c",
           gradient:
-            "linear-gradient(125deg, rgba(164, 84, 110, 0.44) 0%, rgba(196, 116, 142, 0.36) 32%, rgba(182, 102, 132, 0.38) 62%, rgba(212, 138, 162, 0.34) 84%, rgba(148, 74, 98, 0.44) 100%)"
+            "radial-gradient(ellipse 46% 42% at 32% 50%, rgba(226, 162, 174, 0.34), transparent 92%), radial-gradient(ellipse 44% 40% at 70% 52%, rgba(240, 198, 182, 0.28), transparent 92%)",
+          sceneBg:
+            "radial-gradient(ellipse 72% 55% at 20% 18%, rgba(224, 158, 172, 0.26), transparent 68%), radial-gradient(ellipse 64% 52% at 84% 82%, rgba(238, 194, 178, 0.22), transparent 68%)",
+          waveform: [43,41,43,51,57,61,63,56,55,54,46,42,49,52,53,62,67,64,61,63,54,42,42,49,58,60,66,73,75,75,68,65,61,56,51,50,51,49,40,26,18,14,11,8,7,24,54,63,67,79,90,96,88,77,78,79,69,63,61,62,66,79,84,79,74,71,64,55,55,56,59,72,85,86,90,100,99,90,81,81,89,96,93,87,87,83,72,61,52,42,40,52,56,48,42,43,54,63,54,41,30,30,43,49,37,31,40,60,62,46,37,23,20,35,47,53,62,73,78,85,94,95,83,74,76,78,84,86,83,81,81,75,65,55,45,31,15,4,3,3]
         }
       ]
     };
 
     /* =========================================================================
-       ICONS & HELPERS
+       ICONS, SILK WATERCOLOR WAVEFORM SVG & HELPERS
        ========================================================================= */
     const ICON_PLAY = `
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <polygon points="7,4 20,12 7,20" />
+        <polygon points="7.5,4.5 19.5,12 7.5,19.5" />
       </svg>`;
 
     const ICON_PAUSE = `
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <rect x="6" y="4" width="4" height="16" rx="1" />
-        <rect x="14" y="4" width="4" height="16" rx="1" />
+        <rect x="6.5" y="4.5" width="3.5" height="15" rx="0.8" />
+        <rect x="14" y="4.5" width="3.5" height="15" rx="0.8" />
       </svg>`;
+
+    const ICON_MAIL = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </svg>`;
+
+    const ICON_DISCORD = `
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.01.06.02.09.01 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02ZM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12Zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12Z" />
+      </svg>`;
+
+    const ICON_CHECK = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="#477363" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>`;
+
+    const ICON_CHECK_DISCORD = ICON_CHECK.replace("#477363", "#5865f2");
+
+    const ICON_VOL_HIGH = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>`;
+
+    const ICON_VOL_LOW = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      </svg>`;
+
+    const ICON_VOL_MUTE = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>`;
+
+    document.querySelectorAll(".email-icon-slot").forEach((el) => {
+      el.innerHTML = ICON_MAIL;
+    });
+    document.querySelectorAll(".discord-icon-slot").forEach((el) => {
+      el.innerHTML = ICON_DISCORD;
+    });
 
     function formatTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
@@ -1298,16 +1527,86 @@
       return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
     }
 
+    function buildSilkWaveformPaths(samples) {
+      const n = samples.length;
+      const cy = 20;
+      const topPts = [];
+      const botPts = [];
+
+      for (let i = 0; i < n; i++) {
+        const x = +((i / (n - 1)) * 1000).toFixed(1);
+        const norm = Math.min(1, Math.max(0.03, samples[i] / 100));
+        const topY = +(cy - norm * 17.2).toFixed(2);
+        const botY = +(cy + norm * 11.4).toFixed(2);
+        topPts.push([x, topY]);
+        botPts.push([x, botY]);
+      }
+
+      let crestD = `M ${topPts[0][0]} ${topPts[0][1]}`;
+      for (let i = 1; i < n - 1; i++) {
+        const mx = +((topPts[i][0] + topPts[i + 1][0]) * 0.5).toFixed(1);
+        const my = +((topPts[i][1] + topPts[i + 1][1]) * 0.5).toFixed(2);
+        crestD += ` Q ${topPts[i][0]} ${topPts[i][1]} ${mx} ${my}`;
+      }
+      crestD += ` L ${topPts[n - 1][0]} ${topPts[n - 1][1]}`;
+
+      let areaD = `M 0 ${cy} L ${topPts[0][0]} ${topPts[0][1]}`;
+      for (let i = 1; i < n - 1; i++) {
+        const mx = +((topPts[i][0] + topPts[i + 1][0]) * 0.5).toFixed(1);
+        const my = +((topPts[i][1] + topPts[i + 1][1]) * 0.5).toFixed(2);
+        areaD += ` Q ${topPts[i][0]} ${topPts[i][1]} ${mx} ${my}`;
+      }
+      areaD += ` L ${topPts[n - 1][0]} ${topPts[n - 1][1]} L 1000 ${cy} L ${botPts[n - 1][0]} ${botPts[n - 1][1]}`;
+      for (let i = n - 2; i >= 1; i--) {
+        const mx = +((botPts[i][0] + botPts[i - 1][0]) * 0.5).toFixed(1);
+        const my = +((botPts[i][1] + botPts[i - 1][1]) * 0.5).toFixed(2);
+        areaD += ` Q ${botPts[i][0]} ${botPts[i][1]} ${mx} ${my}`;
+      }
+      areaD += ` L ${botPts[0][0]} ${botPts[0][1]} Z`;
+
+      return { areaD, crestD, cy };
+    }
+
+    /* =========================================================================
+       GLOBAL WATERCOLOR SCENE WASH CROSSFADE
+       ========================================================================= */
+    const sceneLayerA = document.getElementById("scene-mood-a");
+    const sceneLayerB = document.getElementById("scene-mood-b");
+    let activeSceneSlot = "a";
+
+    function activateSceneMood(sceneBg) {
+      if (!sceneLayerA || !sceneLayerB) return;
+      if (activeSceneSlot === "a") {
+        sceneLayerB.style.background = sceneBg;
+        sceneLayerB.classList.add("is-active");
+        sceneLayerA.classList.remove("is-active");
+        activeSceneSlot = "b";
+      } else {
+        sceneLayerA.style.background = sceneBg;
+        sceneLayerA.classList.add("is-active");
+        sceneLayerB.classList.remove("is-active");
+        activeSceneSlot = "a";
+      }
+    }
+
+    function clearSceneMood() {
+      if (sceneLayerA) sceneLayerA.classList.remove("is-active");
+      if (sceneLayerB) sceneLayerB.classList.remove("is-active");
+    }
+
     /* =========================================================================
        LANGUAGE / I18N STATE
        ========================================================================= */
-    let currentLang = "en";
-    try {
-      const saved = localStorage.getItem("kirikaji_lang");
-      if (saved === "ru" || saved === "en") currentLang = saved;
-    } catch (e) {
-      currentLang = "en";
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem("kirikaji_lang");
+        if (saved === "ru" || saved === "en") return saved;
+      } catch (e) {}
+      const navLang = (navigator.language || "").toLowerCase();
+      return navLang.startsWith("ru") ? "ru" : "en";
     }
+
+    let currentLang = detectInitialLanguage();
 
     function applyLanguage(lang) {
       currentLang = lang;
@@ -1329,45 +1628,40 @@
         }
       });
 
-      document.querySelectorAll(".discord-btn-label").forEach((el) => {
-        el.textContent = `Discord: ${PORTFOLIO_DATA.contact.discord}`;
+      document.querySelectorAll(".email-addr-label").forEach((el) => {
+        el.textContent = PORTFOLIO_DATA.contact.email;
       });
 
-      document.querySelectorAll(".telegram-btn-label").forEach((el) => {
-        el.textContent = `Telegram: ${PORTFOLIO_DATA.contact.telegramHandle}`;
+      document.querySelectorAll("[data-mailto-link]").forEach((el) => {
+        el.href = `mailto:${PORTFOLIO_DATA.contact.email}`;
+        el.setAttribute("aria-label", dict.mailtoAria);
+        el.setAttribute("title", dict.mailtoAria);
+      });
+
+      document.querySelectorAll(".discord-handle-label").forEach((el) => {
+        el.textContent = PORTFOLIO_DATA.contact.discord;
+      });
+
+      document.querySelectorAll(".telegram-handle-label").forEach((el) => {
+        el.textContent = PORTFOLIO_DATA.contact.telegramHandle;
       });
 
       document.querySelectorAll(".telegram-link").forEach((el) => {
         el.href = PORTFOLIO_DATA.contact.telegramUrl;
       });
 
-      // Render Projects list from resume experience
-      const projectsList = document.getElementById("projects-list");
-      if (projectsList) {
-        projectsList.innerHTML = dict.projects
-          .map(
-            (item) => `
-            <article class="project-card">
-              <div class="project-header">
-                <h3 class="project-title">${item.title}</h3>
-                <span class="project-period">${item.period}</span>
-              </div>
-              <p class="project-role">${item.role}</p>
-              <p class="project-desc">${item.desc}</p>
-            </article>`
-          )
-          .join("");
-      }
-
-      // Update localized genre titles & descriptions without interrupting playback
       trackInstances.forEach((inst) => {
         inst.titleEl.textContent = inst.data.title[lang];
         inst.descEl.textContent = inst.data.description[lang];
+        updatePlayBtnAria(inst, isTrackPlaying(inst));
       });
 
       if (activeIndex >= 0 && trackInstances[activeIndex]) {
         miniTitleEl.textContent = trackInstances[activeIndex].data.title[lang];
+        syncMiniPlayerUI();
+        updateMediaSession(trackInstances[activeIndex]);
       }
+      syncVolumeUI();
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -1377,7 +1671,7 @@
     });
 
     /* =========================================================================
-       CLIPBOARD COPY & TOAST
+       CLIPBOARD COPY & HANDWRITTEN INK CHECKMARK FEEDBACK
        ========================================================================= */
     let toastTimer = null;
 
@@ -1393,6 +1687,17 @@
     }
 
     function copyTextToClipboard(text, toastMessage) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(toastMessage),
+          () => fallbackCopy(text, toastMessage)
+        );
+      } else {
+        fallbackCopy(text, toastMessage);
+      }
+    }
+
+    function fallbackCopy(text, toastMessage) {
       try {
         const tempInput = document.createElement("textarea");
         tempInput.value = text;
@@ -1410,28 +1715,59 @@
     }
 
     document.querySelectorAll("[data-copy-email]").forEach((btn) => {
+      let resetTimer = null;
       btn.addEventListener("click", () => {
-        copyTextToClipboard(
-          PORTFOLIO_DATA.contact.email,
-          PORTFOLIO_DATA.ui[currentLang].emailCopied
-        );
+        const dict = PORTFOLIO_DATA.ui[currentLang];
+        copyTextToClipboard(PORTFOLIO_DATA.contact.email, dict.emailCopied);
+
+        const iconSlot = btn.querySelector(".email-icon-slot");
+        if (iconSlot) iconSlot.innerHTML = ICON_CHECK;
+        btn.classList.add("is-copied-feedback");
+
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          if (iconSlot) iconSlot.innerHTML = ICON_MAIL;
+          btn.classList.remove("is-copied-feedback");
+        }, 2000);
       });
     });
 
     document.querySelectorAll("[data-copy-discord]").forEach((btn) => {
+      let resetTimer = null;
       btn.addEventListener("click", () => {
-        copyTextToClipboard(
-          PORTFOLIO_DATA.contact.discord,
-          PORTFOLIO_DATA.ui[currentLang].discordCopied
-        );
+        const dict = PORTFOLIO_DATA.ui[currentLang];
+        copyTextToClipboard(PORTFOLIO_DATA.contact.discord, dict.discordCopied);
+
+        const iconSlot = btn.querySelector(".discord-icon-slot");
+        if (iconSlot) iconSlot.innerHTML = ICON_CHECK_DISCORD;
+        btn.classList.add("is-copied-feedback");
+
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          if (iconSlot) iconSlot.innerHTML = ICON_DISCORD;
+          btn.classList.remove("is-copied-feedback");
+        }, 2000);
       });
     });
 
     /* =========================================================================
-       AUDIO ENGINE + GRACEFUL PREVIEW FALLBACK
+       AUDIO ENGINE — SINGLE-COMMIT POINTERUP SEEK (NO DOUBLE-PLAY STUTTER)
        ========================================================================= */
     const trackInstances = [];
     let activeIndex = -1;
+    let isMiniDragging = false;
+
+    let currentVolume = 1;
+    let lastNonZeroVolume = 1;
+    let isMuted = false;
+    try {
+      const savedVol = parseFloat(localStorage.getItem("kirikaji_volume"));
+      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
+        currentVolume = savedVol;
+        if (savedVol > 0.02) lastNonZeroVolume = savedVol;
+        if (savedVol === 0) isMuted = true;
+      }
+    } catch (e) {}
 
     const miniPlayerEl = document.getElementById("mini-player");
     const miniTitleEl = document.getElementById("mini-title");
@@ -1442,50 +1778,140 @@
     const miniProgressHit = document.getElementById("mini-progress-hit");
     const miniProgressFill = document.getElementById("mini-progress-fill");
     const miniProgressThumb = document.getElementById("mini-progress-thumb");
+    const miniMuteBtn = document.getElementById("mini-mute-btn");
+    const miniVolHit = document.getElementById("mini-vol-hit");
+    const miniVolFill = document.getElementById("mini-vol-fill");
+    const miniVolThumb = document.getElementById("mini-vol-thumb");
 
     function showMiniPlayer() {
       miniPlayerEl.classList.add("is-visible");
       document.body.classList.add("has-mini-player");
     }
 
-    function getTrackTime(inst) {
-      if (inst.isPreviewMode) {
-        return { current: inst.previewTime, duration: inst.previewDuration };
+    function applyVolumeToAll() {
+      const effectiveVol = isMuted ? 0 : currentVolume;
+      trackInstances.forEach((inst) => {
+        inst.audio.muted = isMuted || effectiveVol === 0;
+        inst.audio.volume = effectiveVol;
+      });
+      syncVolumeUI();
+    }
+
+    function setVolume(vol) {
+      const clamped = Math.min(1, Math.max(0, vol));
+      currentVolume = clamped;
+      if (clamped > 0) {
+        isMuted = false;
+        lastNonZeroVolume = clamped;
+      } else {
+        isMuted = true;
       }
+      try {
+        localStorage.setItem("kirikaji_volume", String(clamped));
+      } catch (e) {}
+      applyVolumeToAll();
+    }
+
+    function toggleMute() {
+      if (isMuted || currentVolume === 0) {
+        isMuted = false;
+        if (currentVolume === 0) {
+          currentVolume = lastNonZeroVolume > 0.05 ? lastNonZeroVolume : 0.85;
+        }
+      } else {
+        if (currentVolume > 0.05) lastNonZeroVolume = currentVolume;
+        isMuted = true;
+      }
+      try {
+        localStorage.setItem("kirikaji_volume", String(isMuted ? 0 : currentVolume));
+      } catch (e) {}
+      applyVolumeToAll();
+    }
+
+    function syncVolumeUI() {
+      if (!miniMuteBtn || !miniVolFill || !miniVolThumb || !miniVolHit) return;
+      const effective = isMuted ? 0 : currentVolume;
+      const pct = `${Math.round(effective * 100)}%`;
+      miniVolFill.style.width = pct;
+      miniVolThumb.style.left = pct;
+      miniVolHit.setAttribute("aria-valuenow", String(Math.round(effective * 100)));
+
+      const dict = PORTFOLIO_DATA.ui[currentLang];
+      if (effective === 0) {
+        miniMuteBtn.innerHTML = ICON_VOL_MUTE;
+        miniMuteBtn.setAttribute("aria-label", dict.unmuteAria);
+      } else if (effective < 0.5) {
+        miniMuteBtn.innerHTML = ICON_VOL_LOW;
+        miniMuteBtn.setAttribute("aria-label", dict.muteAria);
+      } else {
+        miniMuteBtn.innerHTML = ICON_VOL_HIGH;
+        miniMuteBtn.setAttribute("aria-label", dict.muteAria);
+      }
+    }
+
+    function getTrackTime(inst) {
+      const duration =
+        Number.isFinite(inst.audio.duration) && inst.audio.duration > 0
+          ? inst.audio.duration
+          : inst.fallbackDuration;
       return {
         current: inst.audio.currentTime || 0,
-        duration: Number.isFinite(inst.audio.duration) ? inst.audio.duration : inst.previewDuration
+        duration
       };
     }
 
     function isTrackPlaying(inst) {
-      return inst.isPreviewMode ? inst.previewPlaying : !inst.audio.paused;
+      return !inst.audio.paused && !inst.audio.ended;
+    }
+
+    function updatePlayBtnAria(inst, playing) {
+      const dict = PORTFOLIO_DATA.ui[currentLang];
+      const title = inst.data.title[currentLang];
+      inst.playBtn.setAttribute(
+        "aria-label",
+        `${playing ? dict.pauseTrackAria : dict.playTrackAria}: ${title}`
+      );
+    }
+
+    function updateMediaSession(inst) {
+      if (!("mediaSession" in navigator) || !inst) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: inst.data.title[currentLang],
+          artist: "KIRIKAJI",
+          album: PORTFOLIO_DATA.ui[currentLang].portfolioHeading
+        });
+      } catch (e) {}
     }
 
     function updateSliderUI(inst, ratio) {
       const clamped = Math.min(1, Math.max(0, ratio));
-      const pct = `${clamped * 100}%`;
-      inst.fillEl.style.width = pct;
-      inst.thumbEl.style.left = pct;
+      const pct = `${(clamped * 100).toFixed(2)}%`;
+      inst.hitArea.style.setProperty("--seek-pct", pct);
       inst.hitArea.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
     }
 
-    function syncMiniPlayerUI() {
+    function syncMiniPlayerUI(overrideRatio = null) {
       if (activeIndex < 0 || !trackInstances[activeIndex]) return;
       const inst = trackInstances[activeIndex];
       const playing = isTrackPlaying(inst);
       const { current, duration } = getTrackTime(inst);
+      const dict = PORTFOLIO_DATA.ui[currentLang];
 
       miniTitleEl.textContent = inst.data.title[currentLang];
       miniPlayBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-      miniPlayBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      miniPlayBtn.setAttribute("aria-label", playing ? dict.pauseTrackAria : dict.playTrackAria);
 
       if (duration > 0) {
-        const pct = Math.min(100, Math.max(0, (current / duration) * 100));
+        const effectiveRatio = overrideRatio !== null
+          ? Math.min(1, Math.max(0, overrideRatio))
+          : Math.min(1, Math.max(0, current / duration));
+        const pct = effectiveRatio * 100;
+        const displayCurrent = overrideRatio !== null ? effectiveRatio * duration : current;
         miniProgressFill.style.width = `${pct}%`;
         miniProgressThumb.style.left = `${pct}%`;
         miniProgressHit.setAttribute("aria-valuenow", String(Math.round(pct)));
-        miniTimeEl.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+        miniTimeEl.textContent = `${formatTime(displayCurrent)} / ${formatTime(duration)}`;
       } else {
         miniProgressFill.style.width = "0%";
         miniProgressThumb.style.left = "0%";
@@ -1501,47 +1927,62 @@
       } else {
         inst.timeEl.textContent = `${formatTime(current)} / --:--`;
       }
-      if (activeIndex === inst.index) {
+      if (activeIndex === inst.index && !isMiniDragging) {
         syncMiniPlayerUI();
       }
     }
 
-    function stopPreviewTimer(inst) {
-      if (inst.previewInterval) {
-        clearInterval(inst.previewInterval);
-        inst.previewInterval = null;
+    /**
+     * Visual-only scrub preview while pointer is down / dragging:
+     * NEVER mutates audio.currentTime, preventing double-seek audio stutter.
+     */
+    function previewSeekUI(inst, ratio) {
+      const clamped = Math.min(1, Math.max(0, ratio));
+      const { duration } = getTrackTime(inst);
+      updateSliderUI(inst, clamped);
+      if (duration > 0) {
+        inst.timeEl.textContent = `${formatTime(clamped * duration)} / ${formatTime(duration)}`;
       }
-      inst.previewPlaying = false;
+      if (activeIndex === inst.index) {
+        syncMiniPlayerUI(clamped);
+      }
     }
 
-    function startPreviewFallback(inst) {
-      inst.isPreviewMode = true;
-      inst.previewPlaying = true;
-      inst.card.classList.add("is-playing");
-      inst.playBtn.innerHTML = ICON_PAUSE;
-      updateCardUI(inst);
-      syncMiniPlayerUI();
-
-      stopPreviewTimer(inst);
-      inst.previewPlaying = true;
-      inst.previewInterval = setInterval(() => {
-        if (!inst.previewPlaying) return;
-        inst.previewTime += 0.25;
-        if (inst.previewTime >= inst.previewDuration) {
-          inst.previewTime = 0;
-          pauseTrack(inst.index);
-        }
+    /**
+     * Commits audio.currentTime EXACTLY ONCE (on pointerup, keyboard step, or OS media seek).
+     */
+    function commitSeekToRatio(inst, ratio) {
+      const clamped = Math.min(1, Math.max(0, ratio));
+      updateSliderUI(inst, clamped);
+      if (Number.isFinite(inst.audio.duration) && inst.audio.duration > 0) {
+        inst.pendingSeekRatio = null;
+        inst.audio.currentTime = clamped * inst.audio.duration;
         updateCardUI(inst);
-      }, 250);
+      } else {
+        inst.pendingSeekRatio = clamped;
+        const estCurrent = clamped * inst.fallbackDuration;
+        inst.timeEl.textContent = `${formatTime(estCurrent)} / ${formatTime(inst.fallbackDuration)}`;
+        inst.audio.load();
+      }
     }
 
-    function pauseTrack(index) {
+    function seekTrackByDelta(inst, deltaSeconds) {
+      const { current, duration } = getTrackTime(inst);
+      if (duration <= 0) return;
+      const nextRatio = (current + deltaSeconds) / duration;
+      commitSeekToRatio(inst, nextRatio);
+    }
+
+    function pauseTrack(index, keepScene = false) {
       const inst = trackInstances[index];
       if (!inst) return;
       inst.audio.pause();
-      stopPreviewTimer(inst);
       inst.card.classList.remove("is-playing");
       inst.playBtn.innerHTML = ICON_PLAY;
+      updatePlayBtnAria(inst, false);
+      if (!keepScene && activeIndex === index) {
+        clearSceneMood();
+      }
       if (activeIndex === index) {
         syncMiniPlayerUI();
       }
@@ -1552,26 +1993,30 @@
       if (!inst) return;
 
       if (activeIndex !== -1 && activeIndex !== index) {
-        pauseTrack(activeIndex);
+        pauseTrack(activeIndex, true);
       }
 
       activeIndex = index;
       showMiniPlayer();
 
-      if (inst.isPreviewMode) {
-        startPreviewFallback(inst);
-        return;
-      }
-
       inst.card.classList.add("is-playing");
       inst.playBtn.innerHTML = ICON_PAUSE;
+      updatePlayBtnAria(inst, true);
+      activateSceneMood(inst.data.sceneBg);
       syncMiniPlayerUI();
+      updateMediaSession(inst);
 
       const playPromise = inst.audio.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
+        playPromise.catch((err) => {
+          if (err && err.name === "AbortError") return;
           if (activeIndex === index) {
-            startPreviewFallback(inst);
+            inst.card.classList.remove("is-playing");
+            inst.playBtn.innerHTML = ICON_PLAY;
+            updatePlayBtnAria(inst, false);
+            clearSceneMood();
+            syncMiniPlayerUI();
+            showToast(PORTFOLIO_DATA.ui[currentLang].audioError);
           }
         });
       }
@@ -1587,8 +2032,14 @@
       }
     }
 
+    function getPointerRatio(element, clientX) {
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    }
+
     /* =========================================================================
-       RENDER TRACK CARDS (SLEEK 3PX LINE SLIDER, NO NUMBERING, NO TAG PILLS)
+       RENDER TRACK ENTRIES WITH WATERCOLOR BLOOMS & SILK WAVEFORMS
        ========================================================================= */
     function renderTracks() {
       const listEl = document.getElementById("track-list");
@@ -1599,10 +2050,14 @@
       PORTFOLIO_DATA.tracks.forEach((track, index) => {
         const card = document.createElement("article");
         card.className = "track-card";
+        card.style.setProperty("--track-btn-tint", track.btnTint);
+        card.style.setProperty("--track-wave-rest-fill", track.waveRestFill);
+        card.style.setProperty("--track-wave-rest-stroke", track.waveRestStroke);
+        card.style.setProperty("--track-wave-active-fill", track.waveActiveFill);
+        card.style.setProperty("--track-wave-active-stroke", track.waveActiveStroke);
         card.style.setProperty("--track-gradient", track.gradient);
-        card.style.setProperty("--track-border", track.border);
-        card.style.setProperty("--track-glow", track.glow);
-        card.style.setProperty("--track-sweep", track.sweep);
+
+        const { areaD, crestD, cy } = buildSilkWaveformPaths(track.waveform);
 
         card.innerHTML = `
           <div class="track-mood-bg" aria-hidden="true"></div>
@@ -1617,9 +2072,18 @@
 
               <div class="track-controls">
                 <div class="slider-hit" role="slider" tabindex="0" aria-label="Seek track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                  <div class="slider-track">
-                    <div class="slider-fill"></div>
-                    <span class="slider-thumb"></span>
+                  <div class="wave-stage" aria-hidden="true">
+                    <svg class="wave-svg wave-base" viewBox="0 0 1000 36" preserveAspectRatio="none">
+                      <path class="wave-area" d="${areaD}" />
+                      <line class="wave-spine" x1="0" y1="${cy}" x2="1000" y2="${cy}" />
+                      <path class="wave-crest" d="${crestD}" />
+                    </svg>
+                    <svg class="wave-svg wave-active" viewBox="0 0 1000 36" preserveAspectRatio="none">
+                      <path class="wave-area" d="${areaD}" />
+                      <line class="wave-spine" x1="0" y1="${cy}" x2="1000" y2="${cy}" />
+                      <path class="wave-crest" d="${crestD}" />
+                    </svg>
+                    <span class="wave-playhead"></span>
                   </div>
                 </div>
                 <span class="track-time">0:00 / ${formatTime(track.fallbackDuration)}</span>
@@ -1632,13 +2096,13 @@
         const titleEl = card.querySelector(".track-title");
         const descEl = card.querySelector(".track-desc");
         const hitArea = card.querySelector(".slider-hit");
-        const fillEl = card.querySelector(".slider-fill");
-        const thumbEl = card.querySelector(".slider-thumb");
         const timeEl = card.querySelector(".track-time");
 
         const audio = new Audio();
         audio.preload = "metadata";
         audio.src = track.file;
+        audio.volume = isMuted ? 0 : currentVolume;
+        audio.muted = isMuted || currentVolume === 0;
 
         const inst = {
           index,
@@ -1648,16 +2112,12 @@
           titleEl,
           descEl,
           hitArea,
-          fillEl,
-          thumbEl,
           timeEl,
           audio,
           isDragging: false,
-          isPreviewMode: false,
-          previewPlaying: false,
-          previewTime: 0,
-          previewDuration: track.fallbackDuration,
-          previewInterval: null
+          dragRatio: 0,
+          fallbackDuration: track.fallbackDuration,
+          pendingSeekRatio: null
         };
 
         trackInstances.push(inst);
@@ -1665,60 +2125,102 @@
         playBtn.addEventListener("click", () => toggleTrack(index));
 
         audio.addEventListener("loadedmetadata", () => {
-          inst.isPreviewMode = false;
-          timeEl.textContent = `0:00 / ${formatTime(audio.duration)}`;
-          if (activeIndex === index) syncMiniPlayerUI();
+          if (inst.pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = inst.pendingSeekRatio * audio.duration;
+            inst.pendingSeekRatio = null;
+          }
+          if (!inst.isDragging) {
+            updateCardUI(inst);
+          }
         });
 
         audio.addEventListener("timeupdate", () => {
-          if (!inst.isDragging && !inst.isPreviewMode) {
+          const isBeingScrubbed = inst.isDragging || (isMiniDragging && activeIndex === index);
+          if (!isBeingScrubbed) {
             updateCardUI(inst);
+          }
+        });
+
+        audio.addEventListener("play", () => {
+          if (activeIndex === index) {
+            inst.card.classList.add("is-playing");
+            inst.playBtn.innerHTML = ICON_PAUSE;
+            updatePlayBtnAria(inst, true);
+            activateSceneMood(inst.data.sceneBg);
+            syncMiniPlayerUI();
+          }
+        });
+
+        audio.addEventListener("pause", () => {
+          if (!audio.ended) {
+            inst.card.classList.remove("is-playing");
+            inst.playBtn.innerHTML = ICON_PLAY;
+            updatePlayBtnAria(inst, false);
+            if (activeIndex === index) {
+              clearSceneMood();
+              syncMiniPlayerUI();
+            }
           }
         });
 
         audio.addEventListener("ended", () => {
           audio.currentTime = 0;
           updateCardUI(inst);
-          pauseTrack(index);
+          const hasNext = index + 1 < trackInstances.length;
+          pauseTrack(index, hasNext);
+          if (hasNext) {
+            playTrack(index + 1);
+          }
         });
 
-        function seekFromClientX(clientX) {
-          const rect = hitArea.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-          updateSliderUI(inst, ratio);
-
-          if (inst.isPreviewMode) {
-            inst.previewTime = ratio * inst.previewDuration;
-            updateCardUI(inst);
-          } else if (Number.isFinite(audio.duration) && audio.duration > 0) {
-            audio.currentTime = ratio * audio.duration;
-            updateCardUI(inst);
-          } else {
-            inst.previewTime = ratio * inst.previewDuration;
-            updateCardUI(inst);
-          }
-        }
-
+        // Visual-only preview during pointerdown/pointermove; single audio seek on pointerup!
         hitArea.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
           inst.isDragging = true;
+          hitArea.classList.add("is-seeking");
           hitArea.setPointerCapture(e.pointerId);
-          seekFromClientX(e.clientX);
+          inst.dragRatio = getPointerRatio(hitArea, e.clientX);
+          previewSeekUI(inst, inst.dragRatio);
         });
 
         hitArea.addEventListener("pointermove", (e) => {
-          if (inst.isDragging) seekFromClientX(e.clientX);
+          if (!inst.isDragging) return;
+          inst.dragRatio = getPointerRatio(hitArea, e.clientX);
+          previewSeekUI(inst, inst.dragRatio);
         });
 
         hitArea.addEventListener("pointerup", (e) => {
-          if (inst.isDragging) {
-            seekFromClientX(e.clientX);
-            inst.isDragging = false;
+          if (!inst.isDragging) return;
+          const finalRatio = getPointerRatio(hitArea, e.clientX);
+          inst.isDragging = false;
+          hitArea.classList.remove("is-seeking");
+          if (hitArea.hasPointerCapture(e.pointerId)) {
             hitArea.releasePointerCapture(e.pointerId);
           }
+          commitSeekToRatio(inst, finalRatio);
         });
 
         hitArea.addEventListener("pointercancel", () => {
+          if (!inst.isDragging) return;
           inst.isDragging = false;
+          hitArea.classList.remove("is-seeking");
+          updateCardUI(inst);
+        });
+
+        hitArea.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            seekTrackByDelta(inst, 5);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            seekTrackByDelta(inst, -5);
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            commitSeekToRatio(inst, 0);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            commitSeekToRatio(inst, 1);
+          }
         });
 
         listEl.appendChild(card);
@@ -1726,8 +2228,27 @@
     }
 
     /* =========================================================================
-       MINI-PLAYER CONTROLS
+       MINI-PLAYER CONTROLS (WITH SINGLE-COMMIT SEEK FIX) & MEDIA KEYS
        ========================================================================= */
+    function handlePrevTrack() {
+      if (trackInstances.length === 0) return;
+      if (activeIndex >= 0 && trackInstances[activeIndex]) {
+        const { current } = getTrackTime(trackInstances[activeIndex]);
+        if (current > 3) {
+          commitSeekToRatio(trackInstances[activeIndex], 0);
+          return;
+        }
+      }
+      const prevIdx = activeIndex <= 0 ? trackInstances.length - 1 : activeIndex - 1;
+      playTrack(prevIdx);
+    }
+
+    function handleNextTrack() {
+      if (trackInstances.length === 0) return;
+      const nextIdx = activeIndex >= trackInstances.length - 1 ? 0 : activeIndex + 1;
+      playTrack(nextIdx);
+    }
+
     miniPlayBtn.addEventListener("click", () => {
       if (activeIndex === -1) {
         if (trackInstances.length > 0) playTrack(0);
@@ -1736,58 +2257,134 @@
       }
     });
 
-    miniPrevBtn.addEventListener("click", () => {
-      if (trackInstances.length === 0) return;
-      const prevIdx = activeIndex <= 0 ? trackInstances.length - 1 : activeIndex - 1;
-      playTrack(prevIdx);
-    });
-
-    miniNextBtn.addEventListener("click", () => {
-      if (trackInstances.length === 0) return;
-      const nextIdx = activeIndex >= trackInstances.length - 1 ? 0 : activeIndex + 1;
-      playTrack(nextIdx);
-    });
-
-    let isMiniDragging = false;
-
-    function seekMiniFromClientX(clientX) {
-      if (activeIndex < 0 || !trackInstances[activeIndex]) return;
-      const inst = trackInstances[activeIndex];
-      const rect = miniProgressHit.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-
-      if (inst.isPreviewMode) {
-        inst.previewTime = ratio * inst.previewDuration;
-        updateCardUI(inst);
-      } else if (Number.isFinite(inst.audio.duration) && inst.audio.duration > 0) {
-        inst.audio.currentTime = ratio * inst.audio.duration;
-        updateCardUI(inst);
-      }
-    }
+    miniPrevBtn.addEventListener("click", handlePrevTrack);
+    miniNextBtn.addEventListener("click", handleNextTrack);
 
     miniProgressHit.addEventListener("pointerdown", (e) => {
+      if (activeIndex < 0 || !trackInstances[activeIndex]) return;
+      e.preventDefault();
       isMiniDragging = true;
       miniProgressHit.setPointerCapture(e.pointerId);
-      seekMiniFromClientX(e.clientX);
+      const ratio = getPointerRatio(miniProgressHit, e.clientX);
+      previewSeekUI(trackInstances[activeIndex], ratio);
     });
 
     miniProgressHit.addEventListener("pointermove", (e) => {
-      if (isMiniDragging) seekMiniFromClientX(e.clientX);
+      if (!isMiniDragging || activeIndex < 0 || !trackInstances[activeIndex]) return;
+      const ratio = getPointerRatio(miniProgressHit, e.clientX);
+      previewSeekUI(trackInstances[activeIndex], ratio);
     });
 
     miniProgressHit.addEventListener("pointerup", (e) => {
-      if (isMiniDragging) {
-        seekMiniFromClientX(e.clientX);
-        isMiniDragging = false;
+      if (!isMiniDragging) return;
+      isMiniDragging = false;
+      if (miniProgressHit.hasPointerCapture(e.pointerId)) {
         miniProgressHit.releasePointerCapture(e.pointerId);
+      }
+      if (activeIndex >= 0 && trackInstances[activeIndex]) {
+        const finalRatio = getPointerRatio(miniProgressHit, e.clientX);
+        commitSeekToRatio(trackInstances[activeIndex], finalRatio);
       }
     });
 
     miniProgressHit.addEventListener("pointercancel", () => {
+      if (!isMiniDragging) return;
       isMiniDragging = false;
+      if (activeIndex >= 0 && trackInstances[activeIndex]) {
+        updateCardUI(trackInstances[activeIndex]);
+      }
     });
 
-    // Spacebar toggles play/pause for active track
+    miniProgressHit.addEventListener("keydown", (e) => {
+      if (activeIndex < 0 || !trackInstances[activeIndex]) return;
+      const inst = trackInstances[activeIndex];
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        seekTrackByDelta(inst, 5);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        seekTrackByDelta(inst, -5);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        commitSeekToRatio(inst, 0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        commitSeekToRatio(inst, 1);
+      }
+    });
+
+    // Volume controls
+    let isVolDragging = false;
+
+    function setVolFromClientX(clientX) {
+      setVolume(getPointerRatio(miniVolHit, clientX));
+    }
+
+    miniMuteBtn.addEventListener("click", toggleMute);
+
+    miniVolHit.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isVolDragging = true;
+      miniVolHit.setPointerCapture(e.pointerId);
+      setVolFromClientX(e.clientX);
+    });
+
+    miniVolHit.addEventListener("pointermove", (e) => {
+      if (isVolDragging) setVolFromClientX(e.clientX);
+    });
+
+    miniVolHit.addEventListener("pointerup", (e) => {
+      if (isVolDragging) {
+        setVolFromClientX(e.clientX);
+        isVolDragging = false;
+        if (miniVolHit.hasPointerCapture(e.pointerId)) {
+          miniVolHit.releasePointerCapture(e.pointerId);
+        }
+      }
+    });
+
+    miniVolHit.addEventListener("pointercancel", () => {
+      isVolDragging = false;
+    });
+
+    miniVolHit.addEventListener("keydown", (e) => {
+      const effective = isMuted ? 0 : currentVolume;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setVolume(effective + 0.05);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setVolume(effective - 0.05);
+      }
+    });
+
+    if ("mediaSession" in navigator) {
+      const safeHandler = (action, fn) => {
+        try {
+          navigator.mediaSession.setActionHandler(action, fn);
+        } catch (e) {}
+      };
+      safeHandler("play", () => {
+        if (activeIndex === -1) {
+          if (trackInstances.length > 0) playTrack(0);
+        } else {
+          playTrack(activeIndex);
+        }
+      });
+      safeHandler("pause", () => {
+        if (activeIndex >= 0) pauseTrack(activeIndex);
+      });
+      safeHandler("previoustrack", handlePrevTrack);
+      safeHandler("nexttrack", handleNextTrack);
+      safeHandler("seekto", (details) => {
+        if (activeIndex >= 0 && trackInstances[activeIndex] && Number.isFinite(details.seekTime)) {
+          const inst = trackInstances[activeIndex];
+          const { duration } = getTrackTime(inst);
+          if (duration > 0) commitSeekToRatio(inst, details.seekTime / duration);
+        }
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.code !== "Space") return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
@@ -1801,10 +2398,10 @@
     });
 
     /* =========================================================================
-       DUAL-TONE BOKEH DUST PARTICLES (~65% WARM AMBER / ~35% WATERCOLOR BLUE)
+       DAPPLED SUNLIGHT POLLEN / PAPER WATERCOLOR FLECKS CANVAS
        ========================================================================= */
-    function initBokehCanvas() {
-      const canvas = document.getElementById("bokeh-canvas");
+    function initSunlightCanvas() {
+      const canvas = document.getElementById("sunlight-canvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -1812,24 +2409,15 @@
       const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let width = 0;
       let height = 0;
-      let particles = [];
+      let motes = [];
 
-      const warmPalette = [
-        "rgba(212, 138, 90,",
-        "rgba(230, 163, 116,",
-        "rgba(184, 111, 66,"
+      // Sunlit ivory, dappled sage-celadon, soft peach & pale sky pigments
+      const palette = [
+        "rgba(255, 253, 244,",
+        "rgba(138, 178, 158,",
+        "rgba(222, 168, 138,",
+        "rgba(144, 172, 194,"
       ];
-      const bluePalette = [
-        "rgba(143, 170, 198,",
-        "rgba(166, 190, 215,"
-      ];
-
-      function pickBokehColor() {
-        if (Math.random() < 0.65) {
-          return warmPalette[Math.floor(Math.random() * warmPalette.length)];
-        }
-        return bluePalette[Math.floor(Math.random() * bluePalette.length)];
-      }
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1839,45 +2427,45 @@
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = width < 640 ? 28 : 46;
-        particles = Array.from({ length: count }, () => ({
+        const count = width < 640 ? 18 : 30;
+        motes = Array.from({ length: count }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 2.0 + Math.random() * 7.0,
-          vx: (Math.random() - 0.5) * 0.16,
-          vy: -0.08 - Math.random() * 0.18,
-          alpha: 0.08 + Math.random() * 0.16,
+          r: 4 + Math.random() * 14,
+          vx: (Math.random() - 0.45) * 0.12,
+          vy: -0.04 - Math.random() * 0.11,
+          alpha: 0.12 + Math.random() * 0.18,
           phase: Math.random() * Math.PI * 2,
-          color: pickBokehColor()
+          color: palette[Math.floor(Math.random() * palette.length)]
         }));
       }
 
       function drawFrame(time) {
         ctx.clearRect(0, 0, width, height);
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
+        for (let i = 0; i < motes.length; i++) {
+          const p = motes[i];
           if (!prefersReducedMotion) {
             p.x += p.vx;
             p.y += p.vy;
-            if (p.y < -24) {
-              p.y = height + 24;
+            if (p.y < -36) {
+              p.y = height + 36;
               p.x = Math.random() * width;
             }
-            if (p.x < -24) p.x = width + 24;
-            if (p.x > width + 24) p.x = -24;
+            if (p.x < -36) p.x = width + 36;
+            if (p.x > width + 36) p.x = -36;
           }
 
-          const twinkle = 0.76 + 0.24 * Math.sin(time * 0.001 + p.phase);
-          const a = p.alpha * twinkle;
+          const breathe = 0.78 + 0.22 * Math.sin(time * 0.0008 + p.phase);
+          const a = p.alpha * breathe;
 
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.3);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
           grad.addColorStop(0, `${p.color} ${a})`);
-          grad.addColorStop(0.5, `${p.color} ${a * 0.45})`);
+          grad.addColorStop(0.55, `${p.color} ${a * 0.4})`);
           grad.addColorStop(1, `${p.color} 0)`);
 
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.3, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
         if (!prefersReducedMotion) {
@@ -1893,7 +2481,7 @@
     // Boot application
     renderTracks();
     applyLanguage(currentLang);
-    window.addEventListener("load", initBokehCanvas);
+    window.addEventListener("load", initSunlightCanvas);
   </script>
 </body>
 </html>
