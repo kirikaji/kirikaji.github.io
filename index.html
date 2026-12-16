@@ -6,50 +6,52 @@
   <title>KIRIKAJI — Game Music Composer</title>
   <meta
     name="description"
-    content="Portfolio of KIRIKAJI — Composer for Visual Novels, Indie RPGs & Narrative Games."
+    content="Portfolio of KIRIKAJI — Game Composer for Visual Novels & Narrative RPGs."
   />
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono (Full Cyrillic support) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
 
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & BASE RESET
+       1. WARM AMBER (~65%) + MUTED WATERCOLOR BLUE (~35%) DESIGN TOKENS
        ========================================================================= */
     :root {
-      --bg-obsidian: #09080a;
-      --bg-card: rgba(17, 16, 20, 0.84);
-      --bg-card-hover: rgba(23, 21, 27, 0.92);
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.16);
+      --bg-base: #0b0a0a;
+      --bg-surface: #121113;
+      --bg-card: rgba(20, 19, 22, 0.74);
+      --border-subtle: rgba(143, 170, 198, 0.14);
 
-      --text-primary: #f2efe9;
-      --text-secondary: #a29ea8;
-      --text-muted: #6e6a75;
+      --text-primary: #f6f1eb;
+      --text-secondary: #aaa6ac;
+      --text-muted: #7d8997;
 
-      /* Warm amber + cool dusty watercolor-blue accents */
-      --accent-amber: #d4945a;
-      --accent-amber-soft: rgba(212, 148, 90, 0.14);
-      --accent-amber-border: rgba(212, 148, 90, 0.34);
-      --accent-blue: #82a2c4;
-      --accent-blue-soft: rgba(130, 162, 196, 0.12);
-      --status-emerald: #4ade80;
+      /* Primary Warm Amber Accent */
+      --accent-amber: #d48a5a;
+      --accent-gold: #e6a374;
+      --accent-copper: #b86f42;
+      --accent-soft: rgba(212, 138, 90, 0.15);
+      --accent-border: rgba(212, 138, 90, 0.42);
 
-      /* Active track dynamic accent (overridden via JS) */
-      --player-accent: #d4945a;
+      /* Secondary Complementary Muted Watercolor Blue */
+      --accent-blue: #8faac6;
+      --accent-blue-light: #a6bed7;
+      --accent-blue-soft: rgba(143, 170, 198, 0.12);
+      --accent-blue-border: rgba(143, 170, 198, 0.34);
 
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-      --radius-sm: 8px;
-      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
       --radius-pill: 999px;
-      --transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *,
@@ -62,7 +64,7 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-obsidian);
+      background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -71,7 +73,7 @@
 
     body {
       min-height: 100vh;
-      background-color: var(--bg-obsidian);
+      background-color: var(--bg-base);
       color: var(--text-primary);
       line-height: 1.6;
       overflow-x: hidden;
@@ -79,7 +81,7 @@
     }
 
     body.has-mini-player {
-      padding-bottom: 102px;
+      padding-bottom: 104px;
     }
 
     a {
@@ -96,7 +98,7 @@
     }
 
     /* =========================================================================
-       2. AMBIENT LIGHTING, PRECISION GRID & BOKEH CANVAS
+       2. DUAL-TONE WATERCOLOR AMBIENT BACKDROP & BOKEH CANVAS
        ========================================================================= */
     .ambient-backdrop {
       position: fixed;
@@ -105,57 +107,42 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 68% 48% at 22% -6%, rgba(160, 96, 58, 0.18), transparent 65%),
-        radial-gradient(ellipse 58% 46% at 86% 14%, rgba(130, 162, 196, 0.11), transparent 64%),
-        radial-gradient(ellipse 52% 40% at 62% 88%, rgba(160, 96, 58, 0.10), transparent 68%);
+        radial-gradient(ellipse 68% 48% at 14% 4%, rgba(212, 138, 90, 0.18), transparent 64%),
+        radial-gradient(ellipse 62% 50% at 86% 16%, rgba(143, 170, 198, 0.13), transparent 64%),
+        radial-gradient(ellipse 56% 44% at 18% 88%, rgba(143, 170, 198, 0.10), transparent 66%),
+        radial-gradient(ellipse 58% 46% at 84% 92%, rgba(212, 138, 90, 0.13), transparent 68%),
+        linear-gradient(180deg, #0b0a0a 0%, #121113 55%, #0b0a0a 100%);
     }
 
-    /* Subtle drifting warm light shaft */
-    .ambient-shaft {
+    .ambient-glow-drift {
       position: absolute;
-      top: -18%;
-      left: 18%;
-      width: 44vw;
-      height: 135vh;
+      top: -15%;
+      left: 16%;
+      width: 52vw;
+      height: 130vh;
       background: linear-gradient(
-        102deg,
+        108deg,
         transparent 0%,
-        rgba(160, 96, 58, 0.08) 38%,
-        rgba(212, 148, 90, 0.05) 54%,
-        rgba(130, 162, 196, 0.04) 72%,
+        rgba(212, 138, 90, 0.08) 36%,
+        rgba(143, 170, 198, 0.07) 64%,
         transparent 100%
       );
-      filter: blur(46px);
+      filter: blur(58px);
       transform: rotate(-10deg);
-      animation: shaftDrift 18s ease-in-out infinite alternate;
+      animation: ambientWashDrift 18s ease-in-out infinite alternate;
     }
 
-    @keyframes shaftDrift {
+    @keyframes ambientWashDrift {
       0% {
-        transform: translateX(-2%) rotate(-10deg);
-        opacity: 0.85;
+        transform: translateX(-4%) rotate(-10deg);
+        opacity: 0.78;
       }
       100% {
-        transform: translateX(4%) rotate(-7deg);
+        transform: translateX(5%) rotate(-6deg);
         opacity: 1;
       }
     }
 
-    /* Audio-plugin subtle precision gridlines */
-    .precision-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-      background-size: 72px 72px;
-      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 20%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 20%, transparent 100%);
-    }
-
-    /* Full-viewport bokeh dust canvas */
     #bokeh-canvas {
       position: fixed;
       inset: 0;
@@ -166,26 +153,25 @@
     }
 
     /* =========================================================================
-       3. TOP BAR & PAGE CONTAINER
+       3. TOP BAR (EN / RU SWITCHER)
        ========================================================================= */
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 8, 10, 0.78);
+      background: rgba(11, 10, 10, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid rgba(143, 170, 198, 0.08);
     }
 
     .top-bar-inner {
-      max-width: 920px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 12px 18px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: flex-end;
     }
 
     @media (min-width: 640px) {
@@ -194,114 +180,24 @@
       }
     }
 
-    .brand-wordmark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-primary);
-    }
-
-    .brand-crosshair {
-      width: 14px;
-      height: 14px;
-      position: relative;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .brand-crosshair::before,
-    .brand-crosshair::after {
-      content: "";
-      position: absolute;
-      background: var(--accent-amber);
-      border-radius: 1px;
-    }
-
-    .brand-crosshair::before {
-      width: 10px;
-      height: 1px;
-      top: 50%;
-      left: 2px;
-      transform: translateY(-50%);
-    }
-
-    .brand-crosshair::after {
-      width: 1px;
-      height: 10px;
-      left: 50%;
-      top: 2px;
-      transform: translateX(-50%);
-    }
-
-    .top-bar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .status-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-hairline);
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    @media (min-width: 560px) {
-      .status-pill {
-        display: inline-flex;
-      }
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--status-emerald);
-      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
-      animation: pulse 2.4s infinite ease-out;
-      flex-shrink: 0;
-    }
-
-    @keyframes pulse {
-      0% {
-        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
-      }
-      70% {
-        box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
-      }
-    }
-
     .lang-toggle {
       display: inline-flex;
       align-items: center;
       padding: 3px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      background: rgba(20, 19, 22, 0.74);
+      border: 1px solid var(--accent-blue-border);
     }
 
     .lang-btn {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 500;
-      letter-spacing: 0.06em;
-      padding: 5px 10px;
-      border-radius: 6px;
-      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      color: var(--accent-blue);
+      cursor: pointer;
       transition: background-color var(--transition), color var(--transition);
     }
 
@@ -310,86 +206,80 @@
     }
 
     .lang-btn.is-active {
-      background: var(--accent-amber-soft);
-      color: var(--accent-amber);
-      box-shadow: inset 0 0 0 1px var(--accent-amber-border);
+      background: var(--accent-soft);
+      color: var(--accent-gold);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
     }
 
+    /* =========================================================================
+       4. LAYOUT & HERO SECTION
+       ========================================================================= */
     .page-wrapper {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 920px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 44px 18px 80px;
     }
 
     @media (min-width: 640px) {
       .page-wrapper {
-        padding: 68px 32px 96px;
+        padding: 64px 32px 96px;
       }
     }
 
     section + section {
-      margin-top: 68px;
+      margin-top: 64px;
     }
 
     @media (min-width: 640px) {
       section + section {
-        margin-top: 88px;
+        margin-top: 80px;
       }
     }
 
-    /* =========================================================================
-       4. HERO SECTION
-       ========================================================================= */
     .hero {
-      padding-bottom: 44px;
-      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 40px;
+      margin-bottom: 48px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-title-wrap {
       position: relative;
-    }
-
-    .hero-mobile-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-hairline);
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-bottom: 18px;
-    }
-
-    @media (min-width: 560px) {
-      .hero-mobile-status {
-        display: none;
-      }
-    }
-
-    .hero-title {
-      font-size: clamp(2.5rem, 7vw, 4.1rem);
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      line-height: 1.06;
-      color: var(--text-primary);
+      display: inline-block;
       margin-bottom: 14px;
     }
 
-    .hero-subtitle {
-      font-size: clamp(1.02rem, 2.4vw, 1.2rem);
-      font-weight: 400;
-      color: var(--accent-amber);
-      margin-bottom: 16px;
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.85rem, 8vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.02;
+      color: var(--text-primary);
+      cursor: default;
+      text-shadow: 0 0 38px rgba(212, 138, 90, 0.14);
     }
 
-    .hero-bio {
-      max-width: 660px;
-      font-size: 0.96rem;
-      line-height: 1.75;
-      color: var(--text-secondary);
-      margin-bottom: 28px;
+    /* Two-tone warm amber to muted watercolor blue underline */
+    .hero-title-wrap::after {
+      content: "";
+      display: block;
+      width: 74%;
+      height: 2px;
+      margin-top: 10px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-amber) 0%, var(--accent-blue) 68%, transparent 100%);
+      opacity: 0.8;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.02rem, 2.5vw, 1.2rem);
+      font-weight: 400;
+      color: var(--accent-blue-light);
+      margin-bottom: 26px;
+      cursor: default;
     }
 
     .action-row {
@@ -406,21 +296,22 @@
       min-height: 44px;
       padding: 10px 18px;
       border-radius: var(--radius-sm);
-      font-size: 0.875rem;
+      font-size: 0.88rem;
       font-weight: 500;
-      border: 1px solid var(--border-hairline);
+      border: 1px solid var(--accent-blue-border);
       background-color: var(--bg-card);
       color: var(--text-primary);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
       transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     }
 
     .btn:hover,
     .btn:focus-visible {
-      background-color: var(--bg-card-hover);
-      border-color: var(--accent-amber-border);
-      color: var(--accent-amber);
+      background-color: var(--accent-blue-soft);
+      border-color: var(--accent-blue-light);
+      color: var(--accent-blue-light);
       outline: none;
     }
 
@@ -429,14 +320,15 @@
     }
 
     .btn-primary {
-      background-color: var(--accent-amber-soft);
-      border-color: var(--accent-amber-border);
-      color: #f3d7ba;
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #f6dec9;
     }
 
     .btn-primary:hover,
     .btn-primary:focus-visible {
-      background-color: rgba(212, 148, 90, 0.22);
+      background-color: rgba(212, 138, 90, 0.25);
+      border-color: var(--accent-gold);
       color: #ffffff;
     }
 
@@ -449,39 +341,18 @@
     /* =========================================================================
        5. SECTION HEADINGS
        ========================================================================= */
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .section-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--accent-blue);
-      margin-bottom: 6px;
-    }
-
     .section-heading {
-      font-size: clamp(1.45rem, 3.2vw, 1.9rem);
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 3.2vw, 1.85rem);
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
-    }
-
-    .section-hint {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
+      margin-bottom: 22px;
+      cursor: default;
     }
 
     /* =========================================================================
-       6. TRACK LIST & PER-TRACK MOOD GRADIENTS
+       6. PORTFOLIO TRACK CARDS & ACTIVE PLAYING GRADIENTS
        ========================================================================= */
     .track-list {
       display: flex;
@@ -489,16 +360,18 @@
       gap: 14px;
     }
 
+    /* Non-clickable surface: no hover state on card itself */
     .track-card {
       position: relative;
       overflow: hidden;
       background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 18px 16px 16px;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      transition: border-color 0.45s ease, box-shadow 0.45s ease, background-color 0.3s ease;
+      cursor: default;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
     }
 
     @media (min-width: 640px) {
@@ -507,29 +380,80 @@
       }
     }
 
-    .track-card:hover {
-      background-color: var(--bg-card-hover);
-      border-color: var(--border-hover);
-    }
-
-    /* Mood gradient layer — strictly invisible unless track is actively playing */
+    /* Active gradient layer: visible ONLY while playing, with fluid movement */
     .track-mood-bg {
       position: absolute;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.45s ease;
       background-image: var(--track-gradient, none);
+      background-size: 300% 300%;
+      background-position: 0% 50%;
+    }
+
+    .track-mood-bg::after {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: radial-gradient(
+        circle 38% at 50% 50%,
+        var(--track-sweep, rgba(255, 255, 255, 0.14)),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      transform: translate3d(-28%, -12%, 0);
     }
 
     .track-card.is-playing .track-mood-bg {
       opacity: 1;
+      animation: gradientFlow 4.8s ease-in-out infinite;
+    }
+
+    .track-card.is-playing .track-mood-bg::after {
+      opacity: 1;
+      animation: gradientSweep 5.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes gradientFlow {
+      0% {
+        background-position: 0% 45%;
+      }
+      50% {
+        background-position: 100% 55%;
+      }
+      100% {
+        background-position: 0% 45%;
+      }
+    }
+
+    @keyframes gradientSweep {
+      0% {
+        transform: translate3d(-32%, -14%, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(18%, 12%, 0) scale(1.12);
+      }
+      100% {
+        transform: translate3d(34%, -10%, 0) scale(1.04);
+      }
+    }
+
+    /* Subtle dark scrim for text readability on active gradients */
+    .track-card.is-playing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: rgba(11, 10, 10, 0.28);
+      pointer-events: none;
     }
 
     .track-card.is-playing {
-      border-color: var(--track-border, var(--accent-amber-border));
-      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.48), 0 0 24px var(--track-glow, rgba(212, 148, 90, 0.14));
+      border-color: var(--track-border, var(--accent-border));
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.46), 0 0 24px var(--track-glow, rgba(212, 138, 90, 0.2));
     }
 
     .track-content {
@@ -555,17 +479,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-hairline);
+      background: rgba(143, 170, 198, 0.06);
+      border: 1px solid var(--border-subtle);
       color: var(--text-primary);
+      cursor: pointer;
       transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     }
 
     .play-btn:hover,
     .play-btn:focus-visible {
-      border-color: var(--accent-amber-border);
-      color: var(--accent-amber);
-      background: var(--accent-amber-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-gold);
+      background: var(--accent-soft);
       outline: none;
     }
 
@@ -574,10 +499,10 @@
     }
 
     .track-card.is-playing .play-btn {
-      background-color: var(--track-accent, var(--accent-amber));
-      border-color: var(--track-accent, var(--accent-amber));
-      color: #09080a;
-      box-shadow: 0 0 16px var(--track-glow, rgba(212, 148, 90, 0.35));
+      background-color: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #0b0a0a;
+      box-shadow: 0 0 16px rgba(212, 138, 90, 0.42);
     }
 
     .play-btn svg {
@@ -591,79 +516,43 @@
       min-width: 0;
     }
 
-    /* Top row: Title on the left, strictly 2 tags aligned to the RIGHT edge */
-    .track-header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 14px;
-      margin-bottom: 6px;
-    }
-
     .track-title {
+      font-family: var(--font-display);
       font-size: 1.05rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       color: var(--text-primary);
       line-height: 1.3;
+      margin-bottom: 4px;
+      cursor: default;
     }
 
     .track-card.is-playing .track-title {
       color: #ffffff;
     }
 
-    .track-tags {
-      margin-left: auto;
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .track-tag {
-      display: inline-flex;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      letter-spacing: 0.015em;
-      color: #e9c298;
-      background-color: rgba(212, 148, 90, 0.13);
-      border: 1px solid rgba(212, 148, 90, 0.28);
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-    }
-
-    .track-tag-sep {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: rgba(212, 148, 90, 0.55);
-      user-select: none;
-    }
-
     .track-desc {
       font-size: 0.875rem;
       color: var(--text-secondary);
-      line-height: 1.55;
+      line-height: 1.5;
       margin-bottom: 12px;
+      cursor: default;
     }
 
     .track-card.is-playing .track-desc {
-      color: rgba(242, 239, 233, 0.88);
+      color: rgba(246, 241, 235, 0.92);
     }
 
-    /* Custom waveform-style interactive seek bar */
+    /* Sleek 3px line seek slider (volume-slider style) */
     .track-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .waveform-hit {
+    .slider-hit {
       flex: 1;
-      height: 30px;
+      height: 26px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -671,177 +560,165 @@
       position: relative;
     }
 
-    .waveform-bars {
+    .slider-track {
       width: 100%;
-      height: 22px;
-      display: flex;
-      align-items: center;
-      gap: 2px;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(143, 170, 198, 0.24);
       position: relative;
+      transition: height 140ms ease, background-color 140ms ease;
     }
 
-    .waveform-bar {
-      flex: 1;
-      border-radius: 2px;
-      background-color: rgba(255, 255, 255, 0.14);
-      transition: background-color 140ms ease;
+    .slider-hit:hover .slider-track {
+      height: 4px;
+      background-color: rgba(143, 170, 198, 0.36);
     }
 
-    .waveform-bar.is-filled {
-      background-color: var(--track-accent, var(--accent-amber));
-    }
-
-    .waveform-playhead {
+    .slider-fill {
       position: absolute;
+      left: 0;
       top: 0;
       bottom: 0;
-      left: 0%;
-      width: 2px;
-      background-color: #ffffff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-      border-radius: 1px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms ease;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
     }
 
-    .track-card.is-playing .waveform-playhead,
-    .waveform-hit:hover .waveform-playhead {
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: #f6f1eb;
+      border: 2px solid var(--accent-amber);
+      box-shadow: 0 0 8px rgba(212, 138, 90, 0.65);
+      transform: translate(-50%, -50%) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .track-card.is-playing .slider-thumb,
+    .slider-hit:hover .slider-thumb {
       opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
     }
 
     .track-time {
       font-family: var(--font-mono);
       font-size: 0.74rem;
-      color: var(--text-muted);
+      color: var(--accent-blue);
+      opacity: 0.88;
       white-space: nowrap;
-      min-width: 84px;
+      min-width: 82px;
       text-align: right;
       user-select: none;
+      cursor: default;
     }
 
     .track-card.is-playing .track-time {
       color: var(--text-primary);
+      opacity: 1;
     }
 
     /* =========================================================================
-       7. CREDITS & FORMATS SECTION
+       7. PROJECTS SECTION (RESUME-BASED EXPERIENCE & CREDITS, STATIC CARDS)
        ========================================================================= */
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-
-    @media (min-width: 768px) {
-      .info-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-      }
-    }
-
-    .info-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-
-    .info-card-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border-hairline);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .info-card-title::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--accent-amber);
-      box-shadow: 0 0 10px rgba(212, 148, 90, 0.6);
-      flex-shrink: 0;
-    }
-
-    .info-list {
-      list-style: none;
+    .projects-list {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
     }
 
-    .info-item-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--text-primary);
+    .project-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: default;
+    }
+
+    .project-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 16px;
       margin-bottom: 4px;
     }
 
-    .info-item-desc {
-      font-size: 0.86rem;
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: default;
+    }
+
+    .project-period {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent-blue);
+      cursor: default;
+    }
+
+    .project-role {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      cursor: default;
+    }
+
+    .project-desc {
+      font-size: 0.88rem;
       color: var(--text-secondary);
-      line-height: 1.58;
+      line-height: 1.55;
+      cursor: default;
     }
 
     /* =========================================================================
-       8. FOOTER
+       8. FOOTER / GET IN TOUCH (ALL 3 CONTACTS)
        ========================================================================= */
     .footer {
-      margin-top: 76px;
-      padding-top: 32px;
-      border-top: 1px solid var(--border-hairline);
+      margin-top: 72px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-heading {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      cursor: default;
+    }
+
+    .footer-bottom {
+      margin-top: 28px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .copyright {
       font-family: var(--font-mono);
       font-size: 0.76rem;
       color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-
-    .footer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .footer-copy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.025);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      transition: border-color var(--transition), color var(--transition), background-color var(--transition);
-    }
-
-    .footer-copy-btn:hover,
-    .footer-copy-btn:focus-visible {
-      border-color: var(--accent-amber-border);
-      color: var(--accent-amber);
-      background: var(--accent-amber-soft);
-      outline: none;
+      letter-spacing: 0.04em;
+      cursor: default;
     }
 
     /* =========================================================================
-       9. STICKY BOTTOM MINI-PLAYER
+       9. STICKY BOTTOM MINI-PLAYER (WARM AMBER + WATERCOLOR BLUE ACCENT)
        ========================================================================= */
     .mini-player {
       position: fixed;
@@ -849,15 +726,24 @@
       right: 0;
       bottom: 0;
       z-index: 60;
-      background: rgba(13, 12, 16, 0.94);
+      background: rgba(14, 13, 16, 0.95);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border-hairline);
-      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.6);
-      transform: translateY(108%);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.64);
+      transform: translateY(110%);
       opacity: 0;
       pointer-events: none;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, border-color 0.4s ease;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+
+    .mini-player::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-amber) 0%, var(--accent-blue) 55%, rgba(143, 170, 198, 0.25) 100%);
     }
 
     .mini-player.is-visible {
@@ -866,19 +752,8 @@
       pointer-events: auto;
     }
 
-    .mini-player::before {
-      content: "";
-      position: absolute;
-      top: -1px;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--player-accent), transparent);
-      opacity: 0.65;
-    }
-
     .mini-player-inner {
-      max-width: 920px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 10px 18px 12px;
       display: flex;
@@ -907,14 +782,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-secondary);
+      color: var(--accent-blue);
+      cursor: pointer;
       transition: color var(--transition), background-color var(--transition);
     }
 
     .mini-icon-btn:hover,
     .mini-icon-btn:focus-visible {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-blue-light);
+      background: var(--accent-blue-soft);
       outline: none;
     }
 
@@ -930,14 +806,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background-color: var(--player-accent);
-      color: #09080a;
-      transition: transform var(--transition), filter var(--transition), background-color 0.4s ease;
+      background-color: var(--accent-amber);
+      color: #0b0a0a;
+      cursor: pointer;
+      transition: transform var(--transition), background-color var(--transition);
     }
 
     .mini-play-btn:hover,
     .mini-play-btn:focus-visible {
-      filter: brightness(1.08);
+      background-color: var(--accent-gold);
       outline: none;
     }
 
@@ -965,13 +842,6 @@
       gap: 10px;
     }
 
-    .mini-title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
     .mini-title {
       font-size: 0.88rem;
       font-weight: 500;
@@ -979,31 +849,16 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .preview-badge {
-      display: none;
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      color: var(--accent-blue);
-      background: var(--accent-blue-soft);
-      border: 1px solid rgba(130, 162, 196, 0.28);
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .preview-badge.is-visible {
-      display: inline-block;
+      cursor: default;
     }
 
     .mini-time {
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      color: var(--text-muted);
+      color: var(--accent-blue);
       white-space: nowrap;
       flex-shrink: 0;
+      cursor: default;
     }
 
     .mini-progress-hit {
@@ -1016,69 +871,35 @@
 
     .mini-progress-track {
       width: 100%;
-      height: 4px;
+      height: 3px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(143, 170, 198, 0.22);
       position: relative;
-      overflow: hidden;
+      transition: height 140ms ease;
+    }
+
+    .mini-progress-hit:hover .mini-progress-track {
+      height: 4px;
     }
 
     .mini-progress-fill {
       height: 100%;
       width: 0%;
       border-radius: var(--radius-pill);
-      background-color: var(--player-accent);
-      transition: background-color 0.4s ease;
+      background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
     }
 
-    .mini-volume {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    @media (min-width: 720px) {
-      .mini-volume {
-        display: flex;
-      }
-    }
-
-    .mini-volume svg {
-      width: 16px;
-      height: 16px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .volume-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 82px;
-      height: 4px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.14);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .volume-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
+    .mini-progress-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--player-accent);
-      cursor: pointer;
-    }
-
-    .volume-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border: none;
-      border-radius: 50%;
-      background: var(--player-accent);
-      cursor: pointer;
+      background-color: #f6f1eb;
+      border: 2px solid var(--accent-amber);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
     }
 
     /* =========================================================================
@@ -1089,18 +910,18 @@
       left: 50%;
       bottom: 24px;
       transform: translate(-50%, 16px);
-      background: rgba(20, 19, 25, 0.96);
-      border: 1px solid var(--accent-amber-border);
+      background: rgba(18, 17, 20, 0.96);
+      border: 1px solid var(--accent-blue-border);
       color: var(--text-primary);
       font-family: var(--font-mono);
       font-size: 0.78rem;
       padding: 10px 18px;
       border-radius: var(--radius-pill);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.64);
       opacity: 0;
       pointer-events: none;
       z-index: 100;
-      transition: opacity 220ms ease, transform 220ms ease, bottom 220ms ease;
+      transition: opacity 200ms ease, transform 200ms ease, bottom 200ms ease;
     }
 
     body.has-mini-player .toast {
@@ -1114,31 +935,18 @@
   </style>
 </head>
 <body>
-  <!-- Ambient lighting, precision grid & bokeh dust canvas -->
+  <!-- Dual-tone warm amber & muted watercolor blue ambient backdrop + bokeh canvas -->
   <div class="ambient-backdrop" aria-hidden="true">
-    <div class="ambient-shaft"></div>
+    <div class="ambient-glow-drift"></div>
   </div>
-  <div class="precision-grid" aria-hidden="true"></div>
   <canvas id="bokeh-canvas" aria-hidden="true"></canvas>
 
-  <!-- Sticky Top Bar -->
-  <nav class="top-bar" aria-label="Primary Navigation">
+  <!-- Minimal Top Bar: EN / RU language switcher -->
+  <nav class="top-bar" aria-label="Language Navigation">
     <div class="top-bar-inner">
-      <a class="brand-wordmark" href="#top">
-        <span class="brand-crosshair" aria-hidden="true"></span>
-        <span>KIRIKAJI</span>
-      </a>
-
-      <div class="top-bar-right">
-        <div class="status-pill">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span data-i18n="availability">Available for projects</span>
-        </div>
-
-        <div class="lang-toggle" role="group" aria-label="Language Switcher">
-          <button class="lang-btn is-active" type="button" data-lang="en">EN</button>
-          <button class="lang-btn" type="button" data-lang="ru">RU</button>
-        </div>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button class="lang-btn is-active" type="button" data-lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="ru">RU</button>
       </div>
     </div>
   </nav>
@@ -1148,14 +956,10 @@
          HERO SECTION
          ======================================================================= -->
     <header class="hero">
-      <div class="hero-mobile-status">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span data-i18n="availability">Available for projects</span>
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">KIRIKAJI</h1>
       </div>
-
-      <h1 class="hero-title">KIRIKAJI</h1>
       <p class="hero-subtitle" data-i18n="subtitle"></p>
-      <p class="hero-bio" data-i18n="bio"></p>
 
       <div class="action-row">
         <button class="btn btn-primary" type="button" data-copy-email>
@@ -1163,7 +967,7 @@
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
           </svg>
-          <span data-i18n="emailBtn">Email</span>
+          <span data-i18n="emailBtn">Email: belik1409@gmail.com</span>
         </button>
 
         <button class="btn" type="button" data-copy-discord>
@@ -1171,72 +975,69 @@
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
           </svg>
-          <span id="hero-discord-text">Discord: kirikaji</span>
+          <span class="discord-btn-label">Discord: kirikaji</span>
         </button>
 
-        <a class="btn" id="hero-telegram-link" href="https://t.me/kirikaji" target="_blank" rel="noopener noreferrer">
+        <a class="btn telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m22 2-7 20-4-9-9-4Z" />
             <path d="M22 2 11 13" />
           </svg>
-          <span>Telegram</span>
+          <span class="telegram-btn-label">Telegram: @syu_ichi</span>
         </a>
       </div>
     </header>
 
     <!-- =======================================================================
-         SELECTED WORKS (6 TRACKS, NO NUMBERING)
+         PORTFOLIO TRACKS SECTION
          ======================================================================= -->
     <section id="portfolio" aria-labelledby="portfolio-heading">
-      <div class="section-header">
-        <div>
-          <p class="section-kicker" data-i18n="portfolioKicker"></p>
-          <h2 class="section-heading" id="portfolio-heading" data-i18n="portfolioHeading"></h2>
-        </div>
-        <span class="section-hint" data-i18n="portfolioHint"></span>
-      </div>
-
+      <h2 class="section-heading" id="portfolio-heading" data-i18n="portfolioHeading"></h2>
       <div class="track-list" id="track-list"></div>
     </section>
 
     <!-- =======================================================================
-         CREDITS & FORMATS SECTION
+         PROJECTS SECTION (RESUME-BASED EXPERIENCE & CREDITS)
          ======================================================================= -->
-    <section id="credits" aria-labelledby="credits-heading">
-      <div class="section-header">
-        <div>
-          <p class="section-kicker" data-i18n="creditsKicker"></p>
-          <h2 class="section-heading" id="credits-heading" data-i18n="creditsHeading"></h2>
-        </div>
-      </div>
-
-      <div class="info-grid">
-        <div class="info-card">
-          <h3 class="info-card-title" data-i18n="creditsColTitle"></h3>
-          <ul class="info-list" id="credits-list"></ul>
-        </div>
-
-        <div class="info-card">
-          <h3 class="info-card-title" data-i18n="formatsColTitle"></h3>
-          <ul class="info-list" id="formats-list"></ul>
-        </div>
-      </div>
+    <section id="projects" aria-labelledby="projects-heading">
+      <h2 class="section-heading" id="projects-heading" data-i18n="projectsHeading"></h2>
+      <div class="projects-list" id="projects-list"></div>
     </section>
 
     <!-- =======================================================================
-         FOOTER
+         FOOTER / GET IN TOUCH (ALL 3 CONTACTS)
          ======================================================================= -->
     <footer class="footer">
-      <p class="copyright">&copy; 2026 KIRIKAJI</p>
-      <div class="footer-actions">
-        <button class="footer-copy-btn" type="button" data-copy-email>
-          <span data-i18n="footerEmailLabel">Email:</span>
-          <span id="footer-email-val">belik1409@gmail.com</span>
+      <h2 class="footer-heading" data-i18n="contactHeading"></h2>
+
+      <div class="action-row">
+        <button class="btn btn-primary" type="button" data-copy-email>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+          <span data-i18n="emailBtn">Email: belik1409@gmail.com</span>
         </button>
-        <button class="footer-copy-btn" type="button" data-copy-discord>
-          <span>Discord:</span>
-          <span id="footer-discord-val">kirikaji</span>
+
+        <button class="btn" type="button" data-copy-discord>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span class="discord-btn-label">Discord: kirikaji</span>
         </button>
+
+        <a class="btn telegram-link" href="https://t.me/syu_ichi" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+          <span class="telegram-btn-label">Telegram: @syu_ichi</span>
+        </a>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="copyright">&copy; KIRIKAJI</p>
       </div>
     </footer>
   </main>
@@ -1270,36 +1071,16 @@
 
       <div class="mini-center">
         <div class="mini-meta-row">
-          <div class="mini-title-group">
-            <span class="mini-title" id="mini-title">—</span>
-            <span class="preview-badge" id="preview-badge">Preview (no audio file)</span>
-          </div>
+          <span class="mini-title" id="mini-title">—</span>
           <span class="mini-time" id="mini-time">0:00 / --:--</span>
         </div>
 
         <div class="mini-progress-hit" id="mini-progress-hit" role="slider" tabindex="0" aria-label="Seek active track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="mini-progress-track">
             <div class="mini-progress-fill" id="mini-progress-fill"></div>
+            <span class="mini-progress-thumb" id="mini-progress-thumb"></span>
           </div>
         </div>
-      </div>
-
-      <div class="mini-volume">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <input
-          class="volume-slider"
-          id="mini-volume-slider"
-          type="range"
-          min="0"
-          max="1"
-          step="0.02"
-          value="0.9"
-          aria-label="Volume"
-        />
       </div>
     </div>
   </aside>
@@ -1308,116 +1089,72 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- =========================================================================
-       JAVASCRIPT: PORTFOLIO_DATA, I18N, AUDIO ENGINE & BOKEH PARTICLES
+       JAVASCRIPT: PORTFOLIO_DATA, I18N, AUDIO ENGINE & BOKEH CANVAS
        ========================================================================= -->
   <script>
-    /**
-     * =========================================================================
-     * PORTFOLIO_DATA — CENTRALIZED CONFIGURATION
-     * =========================================================================
-     */
     const PORTFOLIO_DATA = {
       contact: {
         email: "belik1409@gmail.com",
         discord: "kirikaji",
-        telegramUrl: "https://t.me/kirikaji"
+        telegramHandle: "@syu_ichi",
+        telegramUrl: "https://t.me/syu_ichi"
       },
       ui: {
         en: {
-          availability: "Available for projects",
-          subtitle: "Composer for Visual Novels, Indie RPGs & Narrative Games",
-          bio: "Atmospheric, melodic, and emotionally driven music for story-focused games and animation. 5-year degree in Sound Engineering, focused on cohesive soundtracks that support pacing, character arcs, and worldbuilding.",
+          subtitle: "Game Composer",
           emailBtn: "Email: belik1409@gmail.com",
-          portfolioKicker: "Portfolio",
-          portfolioHeading: "Selected Works",
-          portfolioHint: "Spacebar to Play / Pause",
-          creditsKicker: "Background & Specs",
-          creditsHeading: "Experience & Formats",
-          creditsColTitle: "Credits & Background",
-          formatsColTitle: "Formats & Specs",
-          footerEmailLabel: "Email:",
-          emailCopied: "Email copied: belik1409@gmail.com",
+          portfolioHeading: "Portfolio",
+          projectsHeading: "Projects",
+          contactHeading: "Get in Touch",
+          emailCopied: "Email copied",
           discordCopied: "Discord copied: kirikaji",
-          previewBadge: "Preview (no audio file)",
-          credits: [
+          projects: [
             {
-              title: "Blood Accord",
-              desc: "Original Soundtrack (Indie Visual Novel, in development)."
+              title: "ROCKSTONE",
+              period: "Dec 2025 — Present",
+              role: "Sound Designer",
+              desc: "Interactive audio production, tactile gameplay sound feedback, mixing, and audio asset optimization for mobile and browser games."
             },
             {
-              title: "Commercial Mobile Game Project",
-              desc: "Game Audio & Sound Design (commercial asset production)."
+              title: "Blood Accord (PC / Steam)",
+              period: "In Development",
+              role: "Composer & Sound Designer",
+              desc: "Original soundtrack and game audio for an indie narrative visual novel: neoclassical piano and strings, atmospheric ambient, and dramatic hybrid cues."
             },
             {
-              title: "Sound Engineering Degree",
-              desc: "5-year specialist program in audio production, mixing & acoustics."
-            }
-          ],
-          formats: [
-            {
-              title: "Game-Ready Loops",
-              desc: "Seamless loopable tracks with clean tails and intros."
-            },
-            {
-              title: "Master & Stems",
-              desc: "24-bit / 48 kHz WAV masters, OGG/MP3 exports, plus grouped stems for adaptive audio."
-            },
-            {
-              title: "Engine-Friendly Mixing",
-              desc: "Balanced dynamics and loudness ready for in-game dialogue and playback."
-            },
-            {
-              title: "Workflow",
-              desc: "Clear milestones, revision rounds, and cohesive sonic palettes across multi-track OSTs."
+              title: "Living Room Studio",
+              period: "Sep 2023 — Jan 2024",
+              role: "Composer & Audio Engineer",
+              desc: "Thematic orchestral, battle, and lyrical music for a fantasy RPG project, plus mixing and mastering of voice, sound, and music."
             }
           ]
         },
         ru: {
-          availability: "Открыт к проектам",
-          subtitle: "Композитор для визуальных новелл, инди-RPG и сюжетных игр",
-          bio: "Атмосферная, мелодическая и эмоциональная музыка для сюжетных игр и анимации. Профильное 5-летнее образование по звукорежиссуре, фокус на цельных саундтреках, работающих на темп, драматургию и мир проекта.",
+          subtitle: "Игровой композитор",
           emailBtn: "Почта: belik1409@gmail.com",
-          portfolioKicker: "Портфолио",
-          portfolioHeading: "Избранные работы",
-          portfolioHint: "Пробел — Пауза / Старт",
-          creditsKicker: "Опыт и формат работы",
-          creditsHeading: "Опыт и сдача материалов",
-          creditsColTitle: "Опыт и образование",
-          formatsColTitle: "Форматы и сдача",
-          footerEmailLabel: "Почта:",
-          emailCopied: "Почта скопирована: belik1409@gmail.com",
+          portfolioHeading: "Портфолио",
+          projectsHeading: "Проекты",
+          contactHeading: "Связаться",
+          emailCopied: "Почта скопирована",
           discordCopied: "Discord скопирован: kirikaji",
-          previewBadge: "Предпросмотр (нет MP3)",
-          credits: [
+          projects: [
             {
-              title: "Blood Accord",
-              desc: "Оригинальный саундтрек (инди-визуальная новелла в разработке)."
+              title: "ROCKSTONE",
+              period: "Дек 2025 — н.в.",
+              role: "Саунд-дизайнер",
+              desc: "Интерактивный аудио-продакшн, тактильный звуковой фидбек игровых механик, сведение и оптимизация аудио-ассетов для мобильных и браузерных игр."
             },
             {
-              title: "Коммерческий мобильный проект",
-              desc: "Игровое аудио и саунд-дизайн (коммерческая работа над ассетами)."
+              title: "Blood Accord (PC / Steam)",
+              period: "В разработке",
+              role: "Композитор и саунд-дизайнер",
+              desc: "Оригинальный саундтрек и игровое аудио для инди-визуальной новеллы: неоклассическое фортепиано и струнные, атмосферный эмбиент и драматические гибридные кульминации."
             },
             {
-              title: "Профильное образование",
-              desc: "Профильное 5-летнее высшее образование по звукорежиссуре."
-            }
-          ],
-          formats: [
-            {
-              title: "Игровые лупы",
-              desc: "Бесшовные лупы с чистыми хвостами и точками склейки."
-            },
-            {
-              title: "Мастер и стемы",
-              desc: "Мастер 24-bit / 48 kHz WAV, OGG/MP3 и стемы для адаптивной музыки."
-            },
-            {
-              title: "Микс под движок",
-              desc: "Сбалансированная громкость и микс, готовые к работе под диалогами в игре."
-            },
-            {
-              title: "Рабочий процесс",
-              desc: "Чёткие этапы, правки и единая звуковая палитра для пакетных саундтреков."
+              title: "Living Room Studio",
+              period: "Сен 2023 — Янв 2024",
+              role: "Композитор и звукорежиссёр",
+              desc: "Тематическая оркестровая, боевая и лирическая музыка для фэнтезийного RPG-проекта, а также сведение и мастеринг голоса, звуков и музыки."
             }
           ]
         }
@@ -1425,111 +1162,117 @@
       tracks: [
         {
           id: "distant-fields",
-          title: "Distant Fields",
           file: "audio/distant-fields.mp3",
-          tags: {
-            en: ["Melodic Chamber", "Main Theme / Travel"],
-            ru: ["Мелодическая камерная", "Главная тема / Дорога"]
+          fallbackDuration: 105,
+          title: {
+            en: "Melodic Overworld & Exploration",
+            ru: "Мелодический эмбиент и исследование мира"
           },
           description: {
-            en: "Warm, lyrical flute and strings theme built around a memorable melody and sunlit nostalgia.",
-            ru: "Лирическая тема с флейтой и струнными, построенная на запоминающейся мелодии и светлой ностальгии."
+            en: "Lyrical flute and warm acoustic layers for open horizons and emotional journeys.",
+            ru: "Певучая флейта и тёплая акустика для открытых пространств и сюжетного путешествия."
           },
-          accent: "#e8a86b",
-          border: "rgba(232, 168, 107, 0.48)",
-          glow: "rgba(232, 155, 90, 0.22)",
+          // Track 1: Muted contrasting crimson / terracotta red
+          border: "rgba(208, 102, 92, 0.52)",
+          glow: "rgba(182, 74, 66, 0.24)",
+          sweep: "rgba(232, 134, 122, 0.22)",
           gradient:
-            "radial-gradient(ellipse 75% 110% at 15% 10%, rgba(232, 155, 90, 0.30), transparent 65%), radial-gradient(ellipse 65% 95% at 72% 85%, rgba(217, 124, 124, 0.22), transparent 68%), radial-gradient(ellipse 55% 80% at 95% 15%, rgba(140, 169, 196, 0.16), transparent 65%)"
+            "linear-gradient(125deg, rgba(148, 48, 44, 0.44) 0%, rgba(182, 74, 64, 0.36) 32%, rgba(164, 62, 58, 0.38) 64%, rgba(196, 94, 78, 0.34) 85%, rgba(132, 42, 40, 0.44) 100%)"
         },
         {
           id: "battle",
-          title: "Battle",
           file: "audio/battle.mp3",
-          tags: {
-            en: ["Cinematic Hybrid", "Boss / Climax"],
-            ru: ["Кинематографичный гибрид", "Бой / Кульминация"]
+          fallbackDuration: 70,
+          title: {
+            en: "Dramatic Orchestral Battle",
+            ru: "Драматическая оркестровая боевая тема"
           },
           description: {
-            en: "High-intensity orchestral hybrid with acoustic guitar ostinato and driving percussion for dramatic encounters.",
-            ru: "Динамичный оркестровый гибрид с гитарным остинато и мощной перкуссией для драматических столкновений."
+            en: "Driving percussion, sweeping strings, and acoustic tension for pivotal encounters.",
+            ru: "Динамичная перкуссия, широкие струнные и напряжение для переломных столкновений."
           },
-          accent: "#8fb887",
-          border: "rgba(143, 184, 135, 0.48)",
-          glow: "rgba(63, 107, 68, 0.26)",
+          // Track 2: Muted cool pine / forest green
+          border: "rgba(96, 152, 124, 0.52)",
+          glow: "rgba(62, 118, 92, 0.24)",
+          sweep: "rgba(134, 188, 160, 0.22)",
           gradient:
-            "radial-gradient(ellipse 80% 110% at 18% 80%, rgba(63, 107, 68, 0.34), transparent 65%), radial-gradient(ellipse 65% 90% at 80% 25%, rgba(110, 140, 106, 0.22), transparent 68%), radial-gradient(ellipse 50% 80% at 52% 10%, rgba(196, 168, 86, 0.20), transparent 62%)"
+            "linear-gradient(125deg, rgba(34, 78, 60, 0.46) 0%, rgba(54, 108, 84, 0.38) 32%, rgba(72, 128, 102, 0.36) 62%, rgba(46, 94, 74, 0.42) 85%, rgba(28, 66, 52, 0.46) 100%)"
         },
         {
           id: "yroom",
-          title: "Yroom",
           file: "audio/yroom.mp3",
-          tags: {
-            en: ["Cinematic Ambient", "Sci-Fi / Mystery"],
-            ru: ["Кинематографичный эмбиент", "Тайна / Sci-Fi драма"]
+          fallbackDuration: 145,
+          title: {
+            en: "Atmospheric Sci-Fi Ambient",
+            ru: "Атмосферный научпоп / сай-фай эмбиент"
           },
           description: {
-            en: "Deep, evolving atmospheric textures for nocturnal solitude, psychological tension, and quiet dread.",
-            ru: "Глубокие развивающиеся текстуры для ночного уединения, саспенса и напряжённой тишины."
+            en: "Expansive atmospheric synths and brooding textures for mystery and isolation.",
+            ru: "Глубокие атмосферные текстуры и нарастающий саспенс для сцен тайны и уединения."
           },
-          accent: "#d98a55",
-          border: "rgba(217, 138, 85, 0.48)",
-          glow: "rgba(148, 70, 48, 0.24)",
+          // Track 3: Muted cool steel cyan-blue
+          border: "rgba(104, 154, 194, 0.52)",
+          glow: "rgba(56, 108, 152, 0.24)",
+          sweep: "rgba(146, 194, 228, 0.22)",
           gradient:
-            "radial-gradient(ellipse 75% 110% at 15% 75%, rgba(148, 70, 48, 0.30), transparent 65%), radial-gradient(ellipse 55% 85% at 48% 15%, rgba(212, 138, 66, 0.18), transparent 64%), radial-gradient(ellipse 60% 90% at 90% 20%, rgba(72, 166, 189, 0.22), transparent 65%)"
+            "linear-gradient(125deg, rgba(30, 62, 96, 0.48) 0%, rgba(52, 104, 142, 0.38) 34%, rgba(76, 132, 168, 0.34) 64%, rgba(42, 82, 118, 0.44) 86%, rgba(26, 54, 84, 0.48) 100%)"
         },
         {
           id: "safe-place",
-          title: "Safe Place",
           file: "audio/safe-place.mp3",
-          tags: {
-            en: ["Soft Ambient", "Safe Zone / Dialogue"],
-            ru: ["Спокойный эмбиент", "Безопасная зона / Диалог"]
+          fallbackDuration: 98,
+          title: {
+            en: "Peaceful Hub & Safe Zone",
+            ru: "Мирный хаб и безопасная зона"
           },
           description: {
-            en: "Calm, unobtrusive acoustic-ambient loop designed to sit cleanly beneath long dialogue scenes.",
-            ru: "Спокойный ненавязчивый луп, аккуратно ложащийся под длинные диалоги и сцены передышки."
+            en: "Gentle, grounded motif designed for quiet dialogues, rest areas, and reflection.",
+            ru: "Спокойная камерная тема для тихих диалогов, безопасных локаций и передышки."
           },
-          accent: "#6cb8bd",
-          border: "rgba(108, 184, 189, 0.48)",
-          glow: "rgba(58, 138, 143, 0.24)",
+          // Track 4: Muted warm ochre-yellow
+          border: "rgba(212, 174, 94, 0.52)",
+          glow: "rgba(182, 142, 58, 0.24)",
+          sweep: "rgba(236, 204, 132, 0.22)",
           gradient:
-            "radial-gradient(ellipse 78% 110% at 20% 25%, rgba(58, 138, 143, 0.32), transparent 66%), radial-gradient(ellipse 70% 95% at 82% 80%, rgba(42, 72, 92, 0.28), transparent 68%), radial-gradient(ellipse 55% 80% at 60% 10%, rgba(140, 178, 182, 0.18), transparent 65%)"
+            "linear-gradient(125deg, rgba(164, 126, 48, 0.44) 0%, rgba(196, 158, 72, 0.36) 32%, rgba(178, 138, 56, 0.38) 64%, rgba(212, 174, 92, 0.34) 85%, rgba(146, 110, 42, 0.44) 100%)"
         },
         {
           id: "instability",
-          title: "Instability",
           file: "audio/instability.mp3",
-          tags: {
-            en: ["Chamber Strings & Harp", "Emotional Tension"],
-            ru: ["Камерная (арфа и виолончель)", "Внутреннее напряжение"]
+          fallbackDuration: 112,
+          title: {
+            en: "Chamber Harp & Cello",
+            ru: "Камерный дуэт арфы и виолончели"
           },
           description: {
-            en: "Delicate harp and expressive cello duet capturing fragility, doubt, and fragile emotional balance.",
-            ru: "Хрупкий дуэт арфы и виолончели для сцен сомнения, уязвимости и внутреннего разлома."
+            en: "Fragile acoustic duet conveying psychological unease and delicate narrative shifts.",
+            ru: "Хрупкий камерный дуэт для психологического напряжения и тонких сюжетных сдвигов."
           },
-          accent: "#8296e8",
-          border: "rgba(130, 150, 232, 0.48)",
-          glow: "rgba(46, 66, 150, 0.28)",
+          // Track 5: Muted cool night indigo-violet
+          border: "rgba(128, 142, 212, 0.52)",
+          glow: "rgba(74, 88, 172, 0.24)",
+          sweep: "rgba(162, 174, 236, 0.22)",
           gradient:
-            "radial-gradient(ellipse 78% 110% at 18% 20%, rgba(46, 66, 150, 0.34), transparent 66%), radial-gradient(ellipse 70% 95% at 78% 75%, rgba(92, 58, 138, 0.26), transparent 68%), radial-gradient(ellipse 45% 75% at 45% 95%, rgba(224, 184, 92, 0.18), transparent 60%)"
+            "linear-gradient(125deg, rgba(42, 54, 122, 0.48) 0%, rgba(68, 86, 168, 0.38) 32%, rgba(88, 76, 156, 0.38) 64%, rgba(56, 72, 148, 0.42) 86%, rgba(36, 46, 108, 0.48) 100%)"
         },
         {
           id: "reconciliation",
-          title: "Reconciliation",
           file: "audio/reconciliation.mp3",
-          tags: {
-            en: ["Intimate Felt Piano", "VN Drama / Ending"],
-            ru: ["Камерное фортепиано", "Драма / Финал новеллы"]
+          fallbackDuration: 124,
+          title: {
+            en: "Emotional Felt Piano",
+            ru: "Эмоциональное камерное фортепиано"
           },
           description: {
-            en: "Close-miked felt piano solo built for intimate visual novel confessions, memories, and catharsis.",
-            ru: "Близкое камерное felt-фортепиано для тихих признаний, воспоминаний и эмоциональных финалов."
+            en: "Close-miked felt piano for vulnerable confessions, memories, and heartfelt endings.",
+            ru: "Близкое приглушённое фортепиано для откровенных сцен, воспоминаний и финала."
           },
-          accent: "#dba696",
-          border: "rgba(219, 166, 150, 0.48)",
-          glow: "rgba(184, 118, 130, 0.24)",
+          // Track 6: Muted dusty rose / soft pink (same calm low-glare saturation)
+          border: "rgba(216, 138, 162, 0.52)",
+          glow: "rgba(186, 104, 130, 0.24)",
+          sweep: "rgba(238, 172, 192, 0.22)",
           gradient:
-            "radial-gradient(ellipse 75% 110% at 20% 18%, rgba(214, 160, 134, 0.28), transparent 66%), radial-gradient(ellipse 68% 95% at 65% 50%, rgba(184, 118, 130, 0.24), transparent 66%), radial-gradient(ellipse 65% 95% at 92% 85%, rgba(110, 78, 116, 0.24), transparent 65%)"
+            "linear-gradient(125deg, rgba(164, 84, 110, 0.44) 0%, rgba(196, 116, 142, 0.36) 32%, rgba(182, 102, 132, 0.38) 62%, rgba(212, 138, 162, 0.34) 84%, rgba(148, 74, 98, 0.44) 100%)"
         }
       ]
     };
@@ -1555,20 +1298,6 @@
       return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
     }
 
-    // Deterministic decorative waveform heights per track
-    function generateWaveformHeights(seed, count = 48) {
-      const heights = [];
-      let val = seed * 9301 + 49297;
-      for (let i = 0; i < count; i++) {
-        val = (val * 9301 + 49297) % 233280;
-        const rnd = val / 233280;
-        const envelope = Math.sin((i / (count - 1)) * Math.PI);
-        const h = Math.round(24 + (rnd * 56 + envelope * 20));
-        heights.push(Math.min(96, Math.max(18, h)));
-      }
-      return heights;
-    }
-
     /* =========================================================================
        LANGUAGE / I18N STATE
        ========================================================================= */
@@ -1589,12 +1318,10 @@
 
       const dict = PORTFOLIO_DATA.ui[lang];
 
-      // Update toggle buttons
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.lang === lang);
       });
 
-      // Update static i18n elements
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.dataset.i18n;
         if (dict[key] !== undefined) {
@@ -1602,47 +1329,45 @@
         }
       });
 
-      // Update contact links
-      document.getElementById("hero-discord-text").textContent = `Discord: ${PORTFOLIO_DATA.contact.discord}`;
-      document.getElementById("hero-telegram-link").href = PORTFOLIO_DATA.contact.telegramUrl;
-      document.getElementById("footer-email-val").textContent = PORTFOLIO_DATA.contact.email;
-      document.getElementById("footer-discord-val").textContent = PORTFOLIO_DATA.contact.discord;
-      document.getElementById("preview-badge").textContent = dict.previewBadge;
-
-      // Render Credits & Formats lists
-      const creditsList = document.getElementById("credits-list");
-      creditsList.innerHTML = dict.credits
-        .map(
-          (item) => `
-          <li>
-            <div class="info-item-title">${item.title}</div>
-            <p class="info-item-desc">${item.desc}</p>
-          </li>`
-        )
-        .join("");
-
-      const formatsList = document.getElementById("formats-list");
-      formatsList.innerHTML = dict.formats
-        .map(
-          (item) => `
-          <li>
-            <div class="info-item-title">${item.title}</div>
-            <p class="info-item-desc">${item.desc}</p>
-          </li>`
-        )
-        .join("");
-
-      // Update localized track descriptions & 2 tags without resetting audio state
-      trackInstances.forEach((inst) => {
-        const t = inst.data;
-        const tags = t.tags[lang];
-        inst.tagsEl.innerHTML = `
-          <span class="track-tag">${tags[0]}</span>
-          <span class="track-tag-sep" aria-hidden="true">/</span>
-          <span class="track-tag">${tags[1]}</span>
-        `;
-        inst.descEl.textContent = t.description[lang];
+      document.querySelectorAll(".discord-btn-label").forEach((el) => {
+        el.textContent = `Discord: ${PORTFOLIO_DATA.contact.discord}`;
       });
+
+      document.querySelectorAll(".telegram-btn-label").forEach((el) => {
+        el.textContent = `Telegram: ${PORTFOLIO_DATA.contact.telegramHandle}`;
+      });
+
+      document.querySelectorAll(".telegram-link").forEach((el) => {
+        el.href = PORTFOLIO_DATA.contact.telegramUrl;
+      });
+
+      // Render Projects list from resume experience
+      const projectsList = document.getElementById("projects-list");
+      if (projectsList) {
+        projectsList.innerHTML = dict.projects
+          .map(
+            (item) => `
+            <article class="project-card">
+              <div class="project-header">
+                <h3 class="project-title">${item.title}</h3>
+                <span class="project-period">${item.period}</span>
+              </div>
+              <p class="project-role">${item.role}</p>
+              <p class="project-desc">${item.desc}</p>
+            </article>`
+          )
+          .join("");
+      }
+
+      // Update localized genre titles & descriptions without interrupting playback
+      trackInstances.forEach((inst) => {
+        inst.titleEl.textContent = inst.data.title[lang];
+        inst.descEl.textContent = inst.data.description[lang];
+      });
+
+      if (activeIndex >= 0 && trackInstances[activeIndex]) {
+        miniTitleEl.textContent = trackInstances[activeIndex].data.title[lang];
+      }
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -1703,11 +1428,10 @@
     });
 
     /* =========================================================================
-       CUSTOM AUDIO ENGINE + GRACEFUL SANDBOX PREVIEW FALLBACK
+       AUDIO ENGINE + GRACEFUL PREVIEW FALLBACK
        ========================================================================= */
     const trackInstances = [];
     let activeIndex = -1;
-    let masterVolume = 0.9;
 
     const miniPlayerEl = document.getElementById("mini-player");
     const miniTitleEl = document.getElementById("mini-title");
@@ -1717,8 +1441,7 @@
     const miniNextBtn = document.getElementById("mini-next-btn");
     const miniProgressHit = document.getElementById("mini-progress-hit");
     const miniProgressFill = document.getElementById("mini-progress-fill");
-    const miniVolumeSlider = document.getElementById("mini-volume-slider");
-    const previewBadgeEl = document.getElementById("preview-badge");
+    const miniProgressThumb = document.getElementById("mini-progress-thumb");
 
     function showMiniPlayer() {
       miniPlayerEl.classList.add("is-visible");
@@ -1731,7 +1454,7 @@
       }
       return {
         current: inst.audio.currentTime || 0,
-        duration: Number.isFinite(inst.audio.duration) ? inst.audio.duration : 0
+        duration: Number.isFinite(inst.audio.duration) ? inst.audio.duration : inst.previewDuration
       };
     }
 
@@ -1739,13 +1462,11 @@
       return inst.isPreviewMode ? inst.previewPlaying : !inst.audio.paused;
     }
 
-    function updateWaveformUI(inst, ratio) {
+    function updateSliderUI(inst, ratio) {
       const clamped = Math.min(1, Math.max(0, ratio));
-      const filledCount = Math.round(clamped * inst.bars.length);
-      for (let i = 0; i < inst.bars.length; i++) {
-        inst.bars[i].classList.toggle("is-filled", i < filledCount);
-      }
-      inst.playhead.style.left = `${clamped * 100}%`;
+      const pct = `${clamped * 100}%`;
+      inst.fillEl.style.width = pct;
+      inst.thumbEl.style.left = pct;
       inst.hitArea.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
     }
 
@@ -1755,19 +1476,19 @@
       const playing = isTrackPlaying(inst);
       const { current, duration } = getTrackTime(inst);
 
-      document.documentElement.style.setProperty("--player-accent", inst.data.accent);
-      miniTitleEl.textContent = inst.data.title;
+      miniTitleEl.textContent = inst.data.title[currentLang];
       miniPlayBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-      miniPlayBtn.setAttribute("aria-label", playing ? `Pause ${inst.data.title}` : `Play ${inst.data.title}`);
-      previewBadgeEl.classList.toggle("is-visible", inst.isPreviewMode);
+      miniPlayBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
 
       if (duration > 0) {
         const pct = Math.min(100, Math.max(0, (current / duration) * 100));
         miniProgressFill.style.width = `${pct}%`;
+        miniProgressThumb.style.left = `${pct}%`;
         miniProgressHit.setAttribute("aria-valuenow", String(Math.round(pct)));
         miniTimeEl.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
       } else {
         miniProgressFill.style.width = "0%";
+        miniProgressThumb.style.left = "0%";
         miniTimeEl.textContent = `${formatTime(current)} / --:--`;
       }
     }
@@ -1775,7 +1496,7 @@
     function updateCardUI(inst) {
       const { current, duration } = getTrackTime(inst);
       if (duration > 0) {
-        updateWaveformUI(inst, current / duration);
+        updateSliderUI(inst, current / duration);
         inst.timeEl.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
       } else {
         inst.timeEl.textContent = `${formatTime(current)} / --:--`;
@@ -1821,7 +1542,6 @@
       stopPreviewTimer(inst);
       inst.card.classList.remove("is-playing");
       inst.playBtn.innerHTML = ICON_PLAY;
-      inst.playBtn.setAttribute("aria-label", `Play ${inst.data.title}`);
       if (activeIndex === index) {
         syncMiniPlayerUI();
       }
@@ -1843,16 +1563,13 @@
         return;
       }
 
-      inst.audio.volume = masterVolume;
       inst.card.classList.add("is-playing");
       inst.playBtn.innerHTML = ICON_PAUSE;
-      inst.playBtn.setAttribute("aria-label", `Pause ${inst.data.title}`);
       syncMiniPlayerUI();
 
       const playPromise = inst.audio.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Graceful fallback when MP3 is not present in sandbox preview
           if (activeIndex === index) {
             startPreviewFallback(inst);
           }
@@ -1871,10 +1588,11 @@
     }
 
     /* =========================================================================
-       RENDER TRACK CARDS
+       RENDER TRACK CARDS (SLEEK 3PX LINE SLIDER, NO NUMBERING, NO TAG PILLS)
        ========================================================================= */
     function renderTracks() {
       const listEl = document.getElementById("track-list");
+      if (!listEl) return;
       listEl.innerHTML = "";
       trackInstances.length = 0;
 
@@ -1882,54 +1600,44 @@
         const card = document.createElement("article");
         card.className = "track-card";
         card.style.setProperty("--track-gradient", track.gradient);
-        card.style.setProperty("--track-accent", track.accent);
         card.style.setProperty("--track-border", track.border);
         card.style.setProperty("--track-glow", track.glow);
-
-        const heights = generateWaveformHeights(index + 7, 48);
-        const barsHtml = heights
-          .map((h) => `<span class="waveform-bar" style="height:${h}%"></span>`)
-          .join("");
+        card.style.setProperty("--track-sweep", track.sweep);
 
         card.innerHTML = `
           <div class="track-mood-bg" aria-hidden="true"></div>
           <div class="track-content">
-            <button class="play-btn" type="button" aria-label="Play ${track.title}">
+            <button class="play-btn" type="button" aria-label="Play track">
               ${ICON_PLAY}
             </button>
 
             <div class="track-body">
-              <div class="track-header-row">
-                <h3 class="track-title">${track.title}</h3>
-                <div class="track-tags"></div>
-              </div>
-
+              <h3 class="track-title"></h3>
               <p class="track-desc"></p>
 
               <div class="track-controls">
-                <div class="waveform-hit" role="slider" tabindex="0" aria-label="Seek ${track.title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                  <div class="waveform-bars">
-                    ${barsHtml}
-                    <span class="waveform-playhead"></span>
+                <div class="slider-hit" role="slider" tabindex="0" aria-label="Seek track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="slider-track">
+                    <div class="slider-fill"></div>
+                    <span class="slider-thumb"></span>
                   </div>
                 </div>
-                <span class="track-time">0:00 / --:--</span>
+                <span class="track-time">0:00 / ${formatTime(track.fallbackDuration)}</span>
               </div>
             </div>
           </div>
         `;
 
         const playBtn = card.querySelector(".play-btn");
-        const tagsEl = card.querySelector(".track-tags");
+        const titleEl = card.querySelector(".track-title");
         const descEl = card.querySelector(".track-desc");
-        const hitArea = card.querySelector(".waveform-hit");
-        const bars = Array.from(card.querySelectorAll(".waveform-bar"));
-        const playhead = card.querySelector(".waveform-playhead");
+        const hitArea = card.querySelector(".slider-hit");
+        const fillEl = card.querySelector(".slider-fill");
+        const thumbEl = card.querySelector(".slider-thumb");
         const timeEl = card.querySelector(".track-time");
 
         const audio = new Audio();
         audio.preload = "metadata";
-        audio.volume = masterVolume;
         audio.src = track.file;
 
         const inst = {
@@ -1937,18 +1645,18 @@
           data: track,
           card,
           playBtn,
-          tagsEl,
+          titleEl,
           descEl,
           hitArea,
-          bars,
-          playhead,
+          fillEl,
+          thumbEl,
           timeEl,
           audio,
           isDragging: false,
           isPreviewMode: false,
           previewPlaying: false,
           previewTime: 0,
-          previewDuration: 120,
+          previewDuration: track.fallbackDuration,
           previewInterval: null
         };
 
@@ -1974,17 +1682,19 @@
           pauseTrack(index);
         });
 
-        // Interactive seek (mouse + touch)
         function seekFromClientX(clientX) {
           const rect = hitArea.getBoundingClientRect();
           const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-          updateWaveformUI(inst, ratio);
+          updateSliderUI(inst, ratio);
 
           if (inst.isPreviewMode) {
             inst.previewTime = ratio * inst.previewDuration;
             updateCardUI(inst);
           } else if (Number.isFinite(audio.duration) && audio.duration > 0) {
             audio.currentTime = ratio * audio.duration;
+            updateCardUI(inst);
+          } else {
+            inst.previewTime = ratio * inst.previewDuration;
             updateCardUI(inst);
           }
         }
@@ -2016,7 +1726,7 @@
     }
 
     /* =========================================================================
-       MINI-PLAYER CONTROLS & SPACEBAR SHORTCUT
+       MINI-PLAYER CONTROLS
        ========================================================================= */
     miniPlayBtn.addEventListener("click", () => {
       if (activeIndex === -1) {
@@ -2077,25 +1787,21 @@
       isMiniDragging = false;
     });
 
-    miniVolumeSlider.addEventListener("input", (e) => {
-      masterVolume = parseFloat(e.target.value);
-      trackInstances.forEach((inst) => {
-        inst.audio.volume = masterVolume;
-      });
-    });
-
+    // Spacebar toggles play/pause for active track
     document.addEventListener("keydown", (e) => {
       if (e.code !== "Space") return;
-      const tag = document.activeElement ? document.activeElement.tagName : "";
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
       if (tag === "BUTTON" || tag === "A" || tag === "INPUT" || tag === "TEXTAREA") return;
-      if (activeIndex !== -1) {
-        e.preventDefault();
+      e.preventDefault();
+      if (activeIndex === -1) {
+        if (trackInstances.length > 0) playTrack(0);
+      } else {
         toggleTrack(activeIndex);
       }
     });
 
     /* =========================================================================
-       LIGHTWEIGHT BOKEH DUST PARTICLES (HTML5 CANVAS)
+       DUAL-TONE BOKEH DUST PARTICLES (~65% WARM AMBER / ~35% WATERCOLOR BLUE)
        ========================================================================= */
     function initBokehCanvas() {
       const canvas = document.getElementById("bokeh-canvas");
@@ -2108,11 +1814,22 @@
       let height = 0;
       let particles = [];
 
-      const palette = [
-        "rgba(226, 166, 114,", // warm amber
-        "rgba(244, 224, 198,", // soft cream
-        "rgba(130, 162, 196,"  // dusty watercolor blue
+      const warmPalette = [
+        "rgba(212, 138, 90,",
+        "rgba(230, 163, 116,",
+        "rgba(184, 111, 66,"
       ];
+      const bluePalette = [
+        "rgba(143, 170, 198,",
+        "rgba(166, 190, 215,"
+      ];
+
+      function pickBokehColor() {
+        if (Math.random() < 0.65) {
+          return warmPalette[Math.floor(Math.random() * warmPalette.length)];
+        }
+        return bluePalette[Math.floor(Math.random() * bluePalette.length)];
+      }
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2122,16 +1839,16 @@
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = width < 640 ? 24 : 42;
+        const count = width < 640 ? 28 : 46;
         particles = Array.from({ length: count }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 1.8 + Math.random() * 6.5,
-          vx: (Math.random() - 0.5) * 0.14,
-          vy: -0.06 - Math.random() * 0.16,
-          alpha: 0.06 + Math.random() * 0.16,
+          r: 2.0 + Math.random() * 7.0,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -0.08 - Math.random() * 0.18,
+          alpha: 0.08 + Math.random() * 0.16,
           phase: Math.random() * Math.PI * 2,
-          color: palette[Math.floor(Math.random() * palette.length)]
+          color: pickBokehColor()
         }));
       }
 
@@ -2142,25 +1859,25 @@
           if (!prefersReducedMotion) {
             p.x += p.vx;
             p.y += p.vy;
-            if (p.y < -20) {
-              p.y = height + 20;
+            if (p.y < -24) {
+              p.y = height + 24;
               p.x = Math.random() * width;
             }
-            if (p.x < -20) p.x = width + 20;
-            if (p.x > width + 20) p.x = -20;
+            if (p.x < -24) p.x = width + 24;
+            if (p.x > width + 24) p.x = -24;
           }
 
-          const twinkle = 0.78 + 0.22 * Math.sin(time * 0.0008 + p.phase);
+          const twinkle = 0.76 + 0.24 * Math.sin(time * 0.001 + p.phase);
           const a = p.alpha * twinkle;
 
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.3);
           grad.addColorStop(0, `${p.color} ${a})`);
           grad.addColorStop(0.5, `${p.color} ${a * 0.45})`);
           grad.addColorStop(1, `${p.color} 0)`);
 
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r * 2.3, 0, Math.PI * 2);
           ctx.fill();
         }
         if (!prefersReducedMotion) {
