@@ -2186,11 +2186,24 @@
     });
 
     /* =========================================================================
-       AUDIO ENGINE — CLICK-FREE MICRO-FADE SEEK & AUTO-ADVANCE FROM 0:00
+       AUDIO ENGINE — SAFARI-SAFE SINGLE NATIVE AUDIO + PAUSE-SEEK-PLAY DE-CLICK
+       (Avoids WebKit MediaElementAudioSourceNode CARingBuffer infinite loop bug)
        ========================================================================= */
     const trackInstances = [];
+    const sharedAudio = new Audio();
+    sharedAudio.preload = "metadata";
+
     let activeIndex = -1;
+    let loadedIndex = -1;
     let isMiniDragging = false;
+    let isSwitchingTrack = false;
+    let isSeekingTransition = false;
+    let currentSeekOpId = 0;
+    let seekFadeOutTimer = null;
+    let seekFallbackTimer = null;
+    let seekFadeInTimer = null;
+    let activeSeekedHandler = null;
+    let pendingLoadSeekTime = null;
 
     let currentVolume = 1;
     let lastNonZeroVolume = 1;
@@ -2203,80 +2216,6 @@
         if (savedVol === 0) isMuted = true;
       }
     } catch (e) {}
-
-    // Web Audio API anti-click engine (enabled on http/https; safe volume-ramp fallback on file://)
-    const canUseWebAudioGraph =
-      window.location.protocol === "http:" || window.location.protocol === "https:";
-    let audioCtx = null;
-    let masterGainNode = null;
-
-    function ensureAudioGraphForTrack(inst) {
-      if (!canUseWebAudioGraph || inst.gainNode) return;
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      try {
-        if (!audioCtx) {
-          audioCtx = new Ctx();
-          masterGainNode = audioCtx.createGain();
-          masterGainNode.gain.value = isMuted ? 0 : currentVolume;
-          masterGainNode.connect(audioCtx.destination);
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        const source = audioCtx.createMediaElementSource(inst.audio);
-        const trackGain = audioCtx.createGain();
-        trackGain.gain.value = 1;
-        source.connect(trackGain);
-        trackGain.connect(masterGainNode);
-        inst.sourceNode = source;
-        inst.gainNode = trackGain;
-        // Let Web Audio masterGainNode handle smooth click-free volume (also unlocks iOS volume)
-        inst.audio.muted = false;
-        inst.audio.volume = 1;
-      } catch (e) {
-        inst.gainNode = null;
-      }
-    }
-
-    function resumeAudioCtxIfNeeded() {
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    function cancelPendingSeekTransition(inst, restoreFullGain = true) {
-      inst.seekToken = (inst.seekToken || 0) + 1;
-      if (inst.seekTimer) {
-        clearTimeout(inst.seekTimer);
-        inst.seekTimer = null;
-      }
-      if (inst.unmuteTimer) {
-        clearTimeout(inst.unmuteTimer);
-        inst.unmuteTimer = null;
-      }
-      if (inst.fallbackRampTimer) {
-        clearInterval(inst.fallbackRampTimer);
-        inst.fallbackRampTimer = null;
-      }
-      if (inst.activeSeekedHandler) {
-        inst.audio.removeEventListener("seeked", inst.activeSeekedHandler);
-        inst.activeSeekedHandler = null;
-      }
-      inst.isSeekingTransition = false;
-
-      if (restoreFullGain) {
-        if (inst.gainNode && audioCtx) {
-          const now = audioCtx.currentTime;
-          inst.gainNode.gain.cancelScheduledValues(now);
-          inst.gainNode.gain.setValueAtTime(1, now);
-        } else {
-          const effectiveVol = isMuted ? 0 : currentVolume;
-          inst.audio.muted = isMuted || effectiveVol === 0;
-          inst.audio.volume = effectiveVol;
-        }
-      }
-    }
 
     const miniPlayerEl = document.getElementById("mini-player");
     const miniTitleEl = document.getElementById("mini-title");
@@ -2297,23 +2236,46 @@
       document.body.classList.add("has-mini-player");
     }
 
-    function applyVolumeToAll() {
-      const effectiveVol = isMuted ? 0 : currentVolume;
-      if (masterGainNode && audioCtx) {
-        const now = audioCtx.currentTime;
-        masterGainNode.gain.cancelScheduledValues(now);
-        masterGainNode.gain.setValueAtTime(masterGainNode.gain.value, now);
-        masterGainNode.gain.linearRampToValueAtTime(effectiveVol, now + 0.016);
+    function getEffectiveVolume() {
+      return isMuted ? 0 : currentVolume;
+    }
+
+    function applyVolumeToSharedAudio(multiplier = 1) {
+      const effectiveVol = getEffectiveVolume();
+      sharedAudio.muted = isMuted || effectiveVol === 0;
+      try {
+        sharedAudio.volume = Math.min(1, Math.max(0, effectiveVol * multiplier));
+      } catch (e) {}
+    }
+
+    function cancelSeekTimers(restoreVolume = true) {
+      currentSeekOpId++;
+      if (seekFadeOutTimer) {
+        clearTimeout(seekFadeOutTimer);
+        seekFadeOutTimer = null;
       }
-      trackInstances.forEach((inst) => {
-        if (inst.gainNode) {
-          inst.audio.muted = false;
-          inst.audio.volume = 1;
-        } else {
-          inst.audio.muted = isMuted || effectiveVol === 0;
-          inst.audio.volume = effectiveVol;
-        }
-      });
+      if (seekFallbackTimer) {
+        clearTimeout(seekFallbackTimer);
+        seekFallbackTimer = null;
+      }
+      if (seekFadeInTimer) {
+        clearInterval(seekFadeInTimer);
+        seekFadeInTimer = null;
+      }
+      if (activeSeekedHandler) {
+        sharedAudio.removeEventListener("seeked", activeSeekedHandler);
+        activeSeekedHandler = null;
+      }
+      isSeekingTransition = false;
+      if (restoreVolume) {
+        applyVolumeToSharedAudio(1);
+      }
+    }
+
+    function applyVolumeToAll() {
+      if (!isSeekingTransition) {
+        applyVolumeToSharedAudio(1);
+      }
       syncVolumeUI();
     }
 
@@ -2350,7 +2312,7 @@
 
     function syncVolumeUI() {
       if (!miniMuteBtn || !miniVolFill || !miniVolThumb || !miniVolHit) return;
-      const effective = isMuted ? 0 : currentVolume;
+      const effective = getEffectiveVolume();
       const pct = `${Math.round(effective * 100)}%`;
       miniVolFill.style.width = pct;
       miniVolThumb.style.left = pct;
@@ -2370,18 +2332,38 @@
     }
 
     function getTrackTime(inst) {
-      const duration =
-        Number.isFinite(inst.audio.duration) && inst.audio.duration > 0
-          ? inst.audio.duration
-          : inst.fallbackDuration;
+      if (inst.index === loadedIndex) {
+        if (Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0) {
+          inst.knownDuration = sharedAudio.duration;
+        }
+        const current =
+          isSeekingTransition || pendingLoadSeekTime !== null
+            ? inst.savedTime
+            : Number.isFinite(sharedAudio.currentTime)
+              ? sharedAudio.currentTime
+              : inst.savedTime;
+        return {
+          current: current || 0,
+          duration: inst.knownDuration
+        };
+      }
       return {
-        current: inst.audio.currentTime || 0,
-        duration
+        current: inst.savedTime || 0,
+        duration: inst.knownDuration
       };
     }
 
     function isTrackPlaying(inst) {
-      return !inst.audio.paused && !inst.audio.ended;
+      if (!inst || inst.index !== activeIndex) return false;
+      if (isSeekingTransition) return true;
+      return loadedIndex === inst.index && !sharedAudio.paused && !sharedAudio.ended;
+    }
+
+    function setCardPlayingUI(inst, playing) {
+      if (!inst) return;
+      inst.card.classList.toggle("is-playing", playing);
+      inst.playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      updatePlayBtnAria(inst, playing);
     }
 
     function updatePlayBtnAria(inst, playing) {
@@ -2470,129 +2452,121 @@
     }
 
     /**
-     * Commits audio.currentTime with a sample-accurate micro-fade when playing,
-     * eliminating waveform step-discontinuity and MP3 frame-jump clicks/pops.
+     * Safari-safe click-free seek:
+     * When playing, ramps volume down & pauses native AVPlayer/HTMLAudioElement first
+     * (invoking CoreAudio's built-in hardware cosine de-click fade on Safari/iOS),
+     * seeks while paused, waits for decoder 'seeked', then resumes with a soft ramp.
      */
     function commitSeekToRatio(inst, ratio) {
       const clamped = Math.min(1, Math.max(0, ratio));
-      updateSliderUI(inst, clamped);
+      const { duration } = getTrackTime(inst);
+      const targetTime = duration > 0 ? clamped * duration : 0;
 
-      if (!Number.isFinite(inst.audio.duration) || inst.audio.duration <= 0) {
-        inst.pendingSeekRatio = clamped;
-        const estCurrent = clamped * inst.fallbackDuration;
-        inst.timeEl.textContent = `${formatTime(estCurrent)} / ${formatTime(inst.fallbackDuration)}`;
-        inst.audio.load();
-        return;
-      }
-
-      inst.pendingSeekRatio = null;
-      const targetTime = clamped * inst.audio.duration;
-
-      // If paused or ended, seek immediately (silent anyway)
-      if (!isTrackPlaying(inst)) {
-        cancelPendingSeekTransition(inst, true);
-        inst.audio.currentTime = targetTime;
+      // Seeking a non-active or paused track: store position silently with zero audio glitch
+      if (inst.index !== activeIndex || !isTrackPlaying(inst)) {
+        inst.savedTime = targetTime;
+        if (inst.index === loadedIndex) {
+          cancelSeekTimers(true);
+          if (Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0) {
+            pendingLoadSeekTime = null;
+            try {
+              sharedAudio.currentTime = clamped * sharedAudio.duration;
+              inst.savedTime = sharedAudio.currentTime;
+            } catch (e) {}
+          } else {
+            pendingLoadSeekTime = targetTime;
+          }
+        }
         updateCardUI(inst);
         return;
       }
 
-      ensureAudioGraphForTrack(inst);
-      resumeAudioCtxIfNeeded();
-
-      // Update UI immediately so playhead doesn't visually lag during the 18ms anti-click fade
+      // Actively playing track: smooth pause -> offline decoder seek -> smooth resume
+      inst.savedTime = targetTime;
       previewSeekUI(inst, clamped);
-      cancelPendingSeekTransition(inst, false);
-      inst.isSeekingTransition = true;
-      const token = inst.seekToken;
 
-      const finishSeekFadeIn = () => {
-        if (inst.seekToken !== token) return;
-        if (inst.activeSeekedHandler) {
-          inst.audio.removeEventListener("seeked", inst.activeSeekedHandler);
-          inst.activeSeekedHandler = null;
+      cancelSeekTimers(false);
+      isSeekingTransition = true;
+      const opId = currentSeekOpId;
+
+      applyVolumeToSharedAudio(0.35);
+
+      seekFadeOutTimer = setTimeout(() => {
+        if (currentSeekOpId !== opId) return;
+        seekFadeOutTimer = null;
+
+        applyVolumeToSharedAudio(0);
+        sharedAudio.pause();
+
+        if (!Number.isFinite(sharedAudio.duration) || sharedAudio.duration <= 0) {
+          pendingLoadSeekTime = targetTime;
+          isSeekingTransition = false;
+          applyVolumeToSharedAudio(1);
+          const p = sharedAudio.play();
+          if (p !== undefined) p.catch(() => {});
+          return;
         }
-        // Hold 12ms silence after decoder seek so first MP3 MDCT overlap frame settles cleanly
-        inst.unmuteTimer = setTimeout(() => {
-          if (inst.seekToken !== token) return;
-          inst.unmuteTimer = null;
-          inst.isSeekingTransition = false;
 
-          if (inst.gainNode && audioCtx) {
-            const t0 = audioCtx.currentTime;
-            const g = inst.gainNode.gain;
-            g.cancelScheduledValues(t0);
-            g.setValueAtTime(0, t0);
-            g.linearRampToValueAtTime(1, t0 + 0.028);
-          } else {
-            const targetVol = isMuted ? 0 : currentVolume;
-            let step = 0;
-            const steps = 4;
-            inst.fallbackRampTimer = setInterval(() => {
-              step++;
-              if (step >= steps || inst.seekToken !== token) {
-                clearInterval(inst.fallbackRampTimer);
-                inst.fallbackRampTimer = null;
-                inst.audio.volume = targetVol;
-              } else {
-                inst.audio.volume = targetVol * (step / steps);
-              }
-            }, 7);
-          }
-          updateCardUI(inst);
-        }, 12);
-      };
-
-      // 18ms smooth fade-out to zero BEFORE jumping audio.currentTime
-      if (inst.gainNode && audioCtx) {
-        const now = audioCtx.currentTime;
-        const g = inst.gainNode.gain;
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(g.value, now);
-        g.linearRampToValueAtTime(0, now + 0.018);
-      } else {
-        const startVol = inst.audio.volume;
-        let step = 0;
-        const steps = 3;
-        inst.fallbackRampTimer = setInterval(() => {
-          step++;
-          if (step >= steps || inst.seekToken !== token) {
-            clearInterval(inst.fallbackRampTimer);
-            inst.fallbackRampTimer = null;
-            inst.audio.volume = 0;
-          } else {
-            inst.audio.volume = startVol * (1 - step / steps);
-          }
-        }, 6);
-      }
-
-      inst.seekTimer = setTimeout(() => {
-        if (inst.seekToken !== token) return;
-        inst.seekTimer = null;
-        if (inst.fallbackRampTimer) {
-          clearInterval(inst.fallbackRampTimer);
-          inst.fallbackRampTimer = null;
-        }
-        if (inst.gainNode && audioCtx) {
-          const tNow = audioCtx.currentTime;
-          inst.gainNode.gain.cancelScheduledValues(tNow);
-          inst.gainNode.gain.setValueAtTime(0, tNow);
-        } else {
-          inst.audio.volume = 0;
-        }
+        const exactTarget = clamped * sharedAudio.duration;
+        inst.savedTime = exactTarget;
 
         let settled = false;
-        const onSeekedOnce = () => {
-          if (settled) return;
+        const resumeAfterSeek = () => {
+          if (settled || currentSeekOpId !== opId) return;
           settled = true;
-          finishSeekFadeIn();
-        };
-        inst.activeSeekedHandler = onSeekedOnce;
-        inst.audio.addEventListener("seeked", onSeekedOnce, { once: true });
-        // Safety fallback if seeked doesn't fire (e.g. seeking to identical currentTime)
-        inst.unmuteTimer = setTimeout(onSeekedOnce, 180);
+          if (activeSeekedHandler) {
+            sharedAudio.removeEventListener("seeked", activeSeekedHandler);
+            activeSeekedHandler = null;
+          }
+          if (seekFallbackTimer) {
+            clearTimeout(seekFallbackTimer);
+            seekFallbackTimer = null;
+          }
 
-        inst.audio.currentTime = targetTime;
-      }, 20);
+          applyVolumeToSharedAudio(0.25);
+          const p = sharedAudio.play();
+          const startRampIn = () => {
+            if (currentSeekOpId !== opId) return;
+            isSeekingTransition = false;
+            let step = 1;
+            const steps = 3;
+            seekFadeInTimer = setInterval(() => {
+              step++;
+              if (step >= steps || currentSeekOpId !== opId) {
+                clearInterval(seekFadeInTimer);
+                seekFadeInTimer = null;
+                applyVolumeToSharedAudio(1);
+              } else {
+                applyVolumeToSharedAudio(step / steps);
+              }
+            }, 8);
+            updateCardUI(inst);
+          };
+
+          if (p !== undefined) {
+            p.then(startRampIn).catch((err) => {
+              isSeekingTransition = false;
+              applyVolumeToSharedAudio(1);
+              if (err && err.name === "AbortError") return;
+              setCardPlayingUI(inst, false);
+              clearSceneMood();
+              syncMiniPlayerUI();
+            });
+          } else {
+            startRampIn();
+          }
+        };
+
+        activeSeekedHandler = resumeAfterSeek;
+        sharedAudio.addEventListener("seeked", resumeAfterSeek, { once: true });
+        seekFallbackTimer = setTimeout(resumeAfterSeek, 150);
+
+        try {
+          sharedAudio.currentTime = exactTarget;
+        } catch (e) {
+          resumeAfterSeek();
+        }
+      }, 14);
     }
 
     function seekTrackByDelta(inst, deltaSeconds) {
@@ -2605,11 +2579,17 @@
     function pauseTrack(index, keepScene = false) {
       const inst = trackInstances[index];
       if (!inst) return;
-      cancelPendingSeekTransition(inst, true);
-      inst.audio.pause();
-      inst.card.classList.remove("is-playing");
-      inst.playBtn.innerHTML = ICON_PLAY;
-      updatePlayBtnAria(inst, false);
+
+      if (index === activeIndex) {
+        cancelSeekTimers(true);
+        pendingLoadSeekTime = null;
+        if (loadedIndex === index && Number.isFinite(sharedAudio.currentTime)) {
+          inst.savedTime = sharedAudio.currentTime;
+        }
+        sharedAudio.pause();
+      }
+
+      setCardPlayingUI(inst, false);
       if (!keepScene && activeIndex === index) {
         clearSceneMood();
       }
@@ -2623,60 +2603,77 @@
       if (!inst) return;
 
       pauseAllProjectVideos();
+      cancelSeekTimers(true);
 
+      // Save previous track's position & reset its card UI before switching
       if (activeIndex !== -1 && activeIndex !== index) {
-        pauseTrack(activeIndex, true);
+        const prevInst = trackInstances[activeIndex];
+        if (prevInst) {
+          if (loadedIndex === activeIndex && Number.isFinite(sharedAudio.currentTime)) {
+            prevInst.savedTime = sharedAudio.currentTime;
+          }
+          setCardPlayingUI(prevInst, false);
+        }
       }
 
-      cancelPendingSeekTransition(inst, true);
-      ensureAudioGraphForTrack(inst);
-      resumeAudioCtxIfNeeded();
+      const nearEnd =
+        inst.knownDuration > 0 && inst.savedTime >= inst.knownDuration - 0.15;
+      const sharedNearEnd =
+        loadedIndex === index &&
+        (sharedAudio.ended ||
+          (Number.isFinite(sharedAudio.duration) &&
+            sharedAudio.duration > 0 &&
+            sharedAudio.currentTime >= sharedAudio.duration - 0.15));
 
-      if (
-        restartFromBeginning ||
-        inst.audio.ended ||
-        (Number.isFinite(inst.audio.duration) &&
-          inst.audio.duration > 0 &&
-          inst.audio.currentTime >= inst.audio.duration - 0.15)
-      ) {
-        if (Number.isFinite(inst.audio.duration) && inst.audio.duration > 0) {
-          inst.pendingSeekRatio = null;
-          inst.audio.currentTime = 0;
-        } else {
-          inst.pendingSeekRatio = 0;
-        }
-        updateSliderUI(inst, 0);
-        const { duration } = getTrackTime(inst);
-        inst.timeEl.textContent = `0:00 / ${formatTime(duration)}`;
+      if (restartFromBeginning || nearEnd || sharedNearEnd) {
+        inst.savedTime = 0;
       }
 
       activeIndex = index;
       showMiniPlayer();
 
-      inst.card.classList.add("is-playing");
-      inst.playBtn.innerHTML = ICON_PAUSE;
-      updatePlayBtnAria(inst, true);
+      setCardPlayingUI(inst, true);
       activateSceneMood(inst.data.sceneBg);
+
+      isSwitchingTrack = true;
+      if (loadedIndex !== index) {
+        sharedAudio.pause();
+        loadedIndex = index;
+        sharedAudio.src = inst.data.file;
+        if (inst.savedTime > 0.05) {
+          pendingLoadSeekTime = inst.savedTime;
+          applyVolumeToSharedAudio(0);
+        } else {
+          pendingLoadSeekTime = null;
+          applyVolumeToSharedAudio(1);
+        }
+      } else {
+        pendingLoadSeekTime = null;
+        if (
+          Number.isFinite(sharedAudio.duration) &&
+          sharedAudio.duration > 0 &&
+          Math.abs((sharedAudio.currentTime || 0) - inst.savedTime) > 0.08
+        ) {
+          try {
+            sharedAudio.currentTime = inst.savedTime;
+          } catch (e) {}
+        } else if (inst.savedTime > 0.05 && (!Number.isFinite(sharedAudio.duration) || sharedAudio.duration <= 0)) {
+          pendingLoadSeekTime = inst.savedTime;
+        }
+        applyVolumeToSharedAudio(1);
+      }
+      isSwitchingTrack = false;
+
+      updateCardUI(inst);
       syncMiniPlayerUI();
       updateMediaSession(inst);
 
-      // Gentle 14ms soft attack to prevent initial start transient pop
-      if (inst.gainNode && audioCtx) {
-        const now = audioCtx.currentTime;
-        const g = inst.gainNode.gain;
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(0.0001, now);
-        g.linearRampToValueAtTime(1, now + 0.014);
-      }
-
-      const playPromise = inst.audio.play();
+      const playPromise = sharedAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
           if (err && err.name === "AbortError") return;
           if (activeIndex === index) {
-            inst.card.classList.remove("is-playing");
-            inst.playBtn.innerHTML = ICON_PLAY;
-            updatePlayBtnAria(inst, false);
+            setCardPlayingUI(inst, false);
             clearSceneMood();
             syncMiniPlayerUI();
             showToast(PORTFOLIO_DATA.ui[currentLang].audioError);
@@ -2700,6 +2697,87 @@
       if (rect.width <= 0) return 0;
       return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     }
+
+    // Shared Audio Event Listeners (single pipeline — zero background ring-buffer leaks)
+    sharedAudio.addEventListener("loadedmetadata", () => {
+      if (loadedIndex < 0 || !trackInstances[loadedIndex]) return;
+      const inst = trackInstances[loadedIndex];
+      if (Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0) {
+        inst.knownDuration = sharedAudio.duration;
+      }
+      if (pendingLoadSeekTime !== null && Number.isFinite(sharedAudio.duration) && sharedAudio.duration > 0) {
+        const clampedTime = Math.min(sharedAudio.duration, Math.max(0, pendingLoadSeekTime));
+        pendingLoadSeekTime = null;
+        try {
+          sharedAudio.currentTime = clampedTime;
+          inst.savedTime = clampedTime;
+        } catch (e) {}
+        if (!isSeekingTransition) {
+          applyVolumeToSharedAudio(1);
+        }
+      }
+      if (!inst.isDragging && !isSeekingTransition) {
+        updateCardUI(inst);
+      }
+    });
+
+    sharedAudio.addEventListener("timeupdate", () => {
+      if (loadedIndex < 0 || !trackInstances[loadedIndex]) return;
+      const inst = trackInstances[loadedIndex];
+      if (isSeekingTransition || pendingLoadSeekTime !== null) return;
+      if (Number.isFinite(sharedAudio.currentTime)) {
+        inst.savedTime = sharedAudio.currentTime;
+      }
+      const isBeingScrubbed = inst.isDragging || (isMiniDragging && activeIndex === loadedIndex);
+      if (!isBeingScrubbed) {
+        updateCardUI(inst);
+      }
+    });
+
+    sharedAudio.addEventListener("play", () => {
+      pauseAllProjectVideos();
+      if (activeIndex >= 0 && activeIndex === loadedIndex && trackInstances[activeIndex]) {
+        const inst = trackInstances[activeIndex];
+        setCardPlayingUI(inst, true);
+        activateSceneMood(inst.data.sceneBg);
+        syncMiniPlayerUI();
+      }
+    });
+
+    sharedAudio.addEventListener("pause", () => {
+      if (isSeekingTransition || isSwitchingTrack || sharedAudio.ended) return;
+      if (activeIndex >= 0 && activeIndex === loadedIndex && trackInstances[activeIndex]) {
+        const inst = trackInstances[activeIndex];
+        if (Number.isFinite(sharedAudio.currentTime)) {
+          inst.savedTime = sharedAudio.currentTime;
+        }
+        setCardPlayingUI(inst, false);
+        clearSceneMood();
+        syncMiniPlayerUI();
+      }
+    });
+
+    sharedAudio.addEventListener("ended", () => {
+      if (loadedIndex < 0 || !trackInstances[loadedIndex]) return;
+      const finishedIndex = loadedIndex;
+      const inst = trackInstances[finishedIndex];
+      cancelSeekTimers(true);
+      pendingLoadSeekTime = null;
+      inst.savedTime = 0;
+      try {
+        sharedAudio.currentTime = 0;
+      } catch (e) {}
+      updateCardUI(inst);
+
+      const hasNext = finishedIndex + 1 < trackInstances.length;
+      setCardPlayingUI(inst, false);
+      if (hasNext) {
+        playTrack(finishedIndex + 1, true);
+      } else {
+        clearSceneMood();
+        syncMiniPlayerUI();
+      }
+    });
 
     /* =========================================================================
        RENDER TRACK ENTRIES WITH COLOR-ACCENTED PLAY BUTTONS & SILK WAVEFORMS
@@ -2765,12 +2843,6 @@
         const hitArea = card.querySelector(".slider-hit");
         const timeEl = card.querySelector(".track-time");
 
-        const audio = new Audio();
-        audio.preload = "metadata";
-        audio.src = track.file;
-        audio.volume = isMuted ? 0 : currentVolume;
-        audio.muted = isMuted || currentVolume === 0;
-
         const inst = {
           index,
           data: track,
@@ -2780,79 +2852,15 @@
           descEl,
           hitArea,
           timeEl,
-          audio,
-          sourceNode: null,
-          gainNode: null,
-          seekToken: 0,
-          seekTimer: null,
-          unmuteTimer: null,
-          fallbackRampTimer: null,
-          activeSeekedHandler: null,
-          isSeekingTransition: false,
+          savedTime: 0,
+          knownDuration: track.fallbackDuration,
           isDragging: false,
-          dragRatio: 0,
-          fallbackDuration: track.fallbackDuration,
-          pendingSeekRatio: null
+          dragRatio: 0
         };
 
         trackInstances.push(inst);
 
         playBtn.addEventListener("click", () => toggleTrack(index));
-
-        audio.addEventListener("loadedmetadata", () => {
-          if (inst.pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
-            audio.currentTime = inst.pendingSeekRatio * audio.duration;
-            inst.pendingSeekRatio = null;
-          }
-          if (!inst.isDragging && !inst.isSeekingTransition) {
-            updateCardUI(inst);
-          }
-        });
-
-        audio.addEventListener("timeupdate", () => {
-          const isBeingScrubbed =
-            inst.isDragging ||
-            inst.isSeekingTransition ||
-            (isMiniDragging && activeIndex === index);
-          if (!isBeingScrubbed) {
-            updateCardUI(inst);
-          }
-        });
-
-        audio.addEventListener("play", () => {
-          pauseAllProjectVideos();
-          if (activeIndex === index) {
-            inst.card.classList.add("is-playing");
-            inst.playBtn.innerHTML = ICON_PAUSE;
-            updatePlayBtnAria(inst, true);
-            activateSceneMood(inst.data.sceneBg);
-            syncMiniPlayerUI();
-          }
-        });
-
-        audio.addEventListener("pause", () => {
-          if (!audio.ended) {
-            inst.card.classList.remove("is-playing");
-            inst.playBtn.innerHTML = ICON_PLAY;
-            updatePlayBtnAria(inst, false);
-            if (activeIndex === index) {
-              clearSceneMood();
-              syncMiniPlayerUI();
-            }
-          }
-        });
-
-        audio.addEventListener("ended", () => {
-          cancelPendingSeekTransition(inst, true);
-          inst.pendingSeekRatio = null;
-          audio.currentTime = 0;
-          updateCardUI(inst);
-          const hasNext = index + 1 < trackInstances.length;
-          pauseTrack(index, hasNext);
-          if (hasNext) {
-            playTrack(index + 1, true);
-          }
-        });
 
         // Visual-only preview during pointerdown/pointermove; single audio seek on pointerup!
         hitArea.addEventListener("pointerdown", (e) => {
